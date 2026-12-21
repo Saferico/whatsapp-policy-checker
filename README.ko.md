@@ -14,6 +14,7 @@
 ![로컬 웹 UI: 예제 봇을 불러오고 검사하면 결과가 나옵니다. 점수, 심각 9건, 그리고 정책 본문을 인용한 첫 지적과 수정](docs/hero.gif)
 
 [▶ demo.mp4](docs/demo.mp4) · 22.2 s · 1180x760 · H.264 · no audio
+[⚖ 대안과의 비교](docs/COMPARISON.md)
 
 *모형이 아니라 실행 중인 웹 UI에서 녹화했습니다: `python3 -m wapc serve`, 예제 불러오기, 검사, 그리고 지적.*
 

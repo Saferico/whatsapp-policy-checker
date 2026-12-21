@@ -14,6 +14,7 @@
 ![ローカルの Web UI：サンプルのボットを読み込み、チェックすると結果が出る。スコア、重大 9 件、そしてポリシー本文を引用した最初の指摘と修正](docs/hero.gif)
 
 [▶ demo.mp4](docs/demo.mp4) · 22.2 s · 1180x760 · H.264 · no audio
+[⚖ 代替案との比較](docs/COMPARISON.md)
 
 *モックアップではなく、実行中の Web UI から録画しました：`python3 -m wapc serve`、サンプルを読み込み、チェック、そして指摘。*
 

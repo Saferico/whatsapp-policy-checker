@@ -14,6 +14,7 @@
 ![The local web UI: the sample bot is loaded, checked, and the results appear — a score, nine critical findings, and the first finding with the policy text quoted and the fix](docs/hero.gif)
 
 [▶ demo.mp4](docs/demo.mp4) · 22.2 s · 1180x760 · H.264 · no audio
+[⚖ Comparison with the alternatives](docs/COMPARISON.md)
 
 *Recorded from the running web UI, not mocked up: `python3 -m wapc serve`, Load the sample, Check it, then the findings.*
 
