@@ -1,0 +1,150 @@
+# wa-policy-check
+
+[English](README.md) · [العربية](README.ar.md) · [中文](README.zh-CN.md) · **Español**
+
+**Pega tu bot de WhatsApp. Obtén el artículo de la política que incumple, la reescritura y una copia corregida — sin conexión, sin cuenta y sin clave de API.**
+
+![version](https://img.shields.io/badge/version-1.0.0-2ea44f)
+![license](https://img.shields.io/badge/license-MIT-2ea44f)
+![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
+![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
+![rules](https://img.shields.io/badge/rules-50-2ea44f)
+
+![La interfaz web local: se carga el bot de ejemplo, se comprueba y aparecen los resultados — una puntuación, nueve hallazgos críticos y el primer hallazgo con el texto de la política citado y la corrección](docs/hero.gif)
+
+*Grabado de la interfaz web en funcionamiento, no de una maqueta: `python3 -m wapc serve`, cargar el ejemplo, comprobar, y los hallazgos.*
+
+## Por qué existe esto
+
+La política de WhatsApp Business Messaging de Meta es prosa. Una plantilla se rechaza, o un número se restringe, y la razón es un artículo que tienes que encontrar tú en un documento que no está escrito para quien escribió el bot.
+
+Esta herramienta lee el bot que ya tienes — sus flujos, plantillas, registros de opt-in, o el log de webhook que produce — y pone el artículo junto a la línea que lo incumple, con la corrección escrita. Se ejecuta en tu máquina, sobre tus archivos. No puede ver tu cuenta, tu calificación de calidad ni tu historial de plantillas, y lo dice en cada página que escribe.
+
+No es un veredicto de Meta ni asesoramiento legal. Es una lectura cuidadosa de la política publicada, antes de enviar.
+
+## Instalación
+
+Un comando, solo la biblioteca estándar de Python, nada que instalar:
+
+```bash
+git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp-policy-checker && python3 -m wapc check samples/nile-home-bot.json
+```
+
+Python 3.10 o superior. No hay `pip install`, ni dependencia que descargar, ni paso de compilación: el comprobador, el escritor de PDF, el subconjunto de fuentes y la interfaz web son biblioteca estándar. ¿Prefieres un paquete? `pip install .` te da el comando `wa-policy-check`, y `docker build -t wa-policy-check .` te da la imagen.
+
+## Cómo se ve
+
+| Captura | Qué muestra |
+| --- | --- |
+| <img src="docs/screenshot-wizard.png" width="420" alt="La interfaz web con el bot de ejemplo cargado"> | **La interfaz web.** Pega una descripción, sube un archivo o carga el ejemplo; nada sale del navegador. `python3 -m wapc serve`, o añade `?demo=1` para verla funcionar de inmediato. |
+| <img src="docs/screenshot-report.png" width="420" alt="El informe: puntuación, recuentos por severidad y hallazgos con el artículo y la corrección"> | **El informe.** Una puntuación de 0 a 100 y una calificación, los hallazgos por severidad y, para cada uno: dónde está, la línea infractora, el artículo citado palabra por palabra con su enlace y la corrección. Este es el bot de ejemplo: 20 hallazgos, 9 críticos. |
+| <img src="docs/screenshot-finding.png" width="420" alt="Un hallazgo en detalle"> | **Un hallazgo, completo.** Severidad, el flujo del que viene, el texto exacto del mensaje (árabe incluido), el texto de la política, el enlace al artículo y una corrección escrita como pasos que puedes ejecutar. |
+| <img src="docs/screenshot-wizard-ar.png" width="420" alt="El mismo informe en árabe, de derecha a izquierda"> | **Árabe, de derecha a izquierda.** Toda la interfaz, los hallazgos y las correcciones en árabe; el artículo citado se queda en su redacción oficial en inglés, porque es el texto al que tienes que responder. |
+| <img src="docs/screenshot-cli.png" width="420" alt="La comprobación por línea de comandos"> | **La línea de comandos.** `wa-policy-check check bot.json`: recuentos por severidad, la puntuación, la previsión de revisión de plantillas y después cada hallazgo con su artículo. Sale con 1 cuando hay un hallazgo crítico, así que CI puede usarlo como puerta. |
+| <img src="docs/screenshot-traffic.png" width="420" alt="Escaneando un log de webhook"> | **Tráfico real.** Apúntalo a un log de webhook de la Cloud API o a un log de envíos y comprueba lo que realmente salió: mensajes después de una baja, envíos fuera de la ventana de 24 horas, los propios códigos de error de Meta. |
+| <img src="docs/screenshot-pdf.png" width="420" alt="El informe en PDF"> | **El PDF.** `--pdf report.pdf` escribe un informe de nueve páginas con la fuente incrustada, así que se abre igual en cualquier sitio y sigue siendo buscable. El árabe se liga y se compone de derecha a izquierda. |
+| <img src="docs/screenshot-appeal.png" width="420" alt="El panel de la carta de apelación"> | **La carta de apelación.** Para un número ya restringido: tus hallazgos se convierten en la carta, con el artículo citado en cada punto y los enlaces a las vías de apelación de Meta. |
+
+## Qué contiene
+
+| | Qué | Detalle |
+| --- | --- | --- |
+| 📜 | **Ejecuta 50 reglas** | 39 sobre el texto y la descripción, 11 sobre logs de tráfico real. Cada regla nombra el artículo que aplica, lo cita y da una corrección. |
+| 🧾 | **El artículo, citado** | Cada hallazgo lleva el texto de la política palabra por palabra y un enlace a la sección, de la política de WhatsApp Business Messaging actualizada el 23 de septiembre de 2026, las Messaging Guidelines o los documentos de revisión de plantillas de Meta. |
+| 🧮 | **Una puntuación y una previsión** | El bot recibe 0-100 y una calificación; cada plantilla recibe pasa / aviso / falla, una puntuación y la categoría en la que el clasificador de Meta probablemente la archive. |
+| 🔁 | **`wapc fix`** | Reescribe lo que se puede reescribir con seguridad (variables, categorías, líneas de baja, flujos de opt-out y de paso a humano, difusiones libres convertidas en borradores de plantilla) y enumera lo que solo tú puedes corregir. Nunca inventa un registro de opt-in ni una política de privacidad. |
+| 📥 | **Lee lo que ya tienes** | Una descripción del bot en JSON, las plantillas de Meta tal como llegan de WhatsApp Manager o de `GET /<WABA_ID>/message_templates`, un log de webhook de la Cloud API, un log de una línea por envío, o texto plano. |
+| 🌍 | **Siete idiomas** | Inglés, árabe, francés, español, portugués, alemán y turco: las reglas de texto buscan sus términos en los siete, y el informe, el PDF y la interfaz web están traducidos. `en`, `ar`, `fr`, `es`, `pt`, `de`, `tr`. |
+| ✉️ | **La carta de apelación** | Construida con tus propios hallazgos, con el artículo citado en cada punto y las vías de apelación de Meta enlazadas. |
+| 📈 | **Un modelo de calidad** | Desde un log de tráfico: hacia dónde va la cuenta, la calidad, el límite y los factores — etiquetado en todas partes como modelo, no como veredicto de Meta. |
+| 🖥️ | **Cuatro salidas** | Texto para la terminal, JSON, Markdown para un comentario de PR, SARIF para el escaneo de código de GitHub, más un informe HTML independiente y un PDF. |
+| 🧪 | **282 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
+
+El catálogo de reglas, generado desde las reglas y con una prueba que falla cuando una sección pierde la suya: [docs/rule-catalogue.md](docs/rule-catalogue.md).
+
+## Cifras medidas
+
+Cada cifra de abajo se midió sobre este árbol, en la máquina indicada bajo la tabla.
+
+| Qué | Cifra | Cómo se midió |
+| --- | --- | --- |
+| Suite de pruebas | **282 pruebas, 4,6 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
+| Comprobar el bot de ejemplo | **70 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
+| Escanear un log de webhook | **57 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| Informe PDF | **128 ms**, 117.089 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
+| Reglas | **50** — 39 reglas de texto y 11 de tráfico | contadas por la suite desde `wapc/rules.py` y `wapc/traffic_rules.py` |
+| Idiomas | **7** | `wapc/i18n.py`; la carta de apelación habla los mismos siete |
+| Código | **9.625 líneas** de Python en `wapc/`, 2.432 de pruebas | `wc -l` sobre cada uno |
+| Dependencias de ejecución | **0** | la lista `dependencies` de `pyproject.toml` está vacía; no hay paso de `pip install` |
+
+Máquina: una vCPU Intel Xeon 6975P-C, 2 GB de RAM, Linux 7.3.4, Python 3.10.12.
+
+## Arquitectura
+
+Un paquete, solo la biblioteca estándar, ningún servicio que ejecutar.
+
+```
+wapc/
+├── cli.py          check, scan, fix, serve, appeal, rules
+├── model.py        una forma para la descripción del bot, las plantillas de Meta, logs y texto
+├── engine.py       ejecuta las reglas y construye el resultado
+├── rules.py        39 reglas de texto y descripción, cada una con su artículo y su corrección
+├── traffic_rules.py 11 reglas sobre logs de envío y de webhook
+├── policy.py       el texto del artículo y sus enlaces, en un solo lugar
+├── fixer.py        qué se puede reescribir con seguridad y qué no
+├── risk.py         la puntuación, la calificación y el modelo de calidad
+├── report.py       texto, JSON, Markdown, SARIF y HTML
+├── pdf.py          el escritor de PDF, con subconjunto de fuente, ligaduras y RTL
+├── appeal.py       la carta, en siete idiomas
+├── i18n.py         los siete idiomas, un diccionario cada uno
+├── server.py       la interfaz web local
+└── catalogue.py    el catálogo de reglas, generado desde las reglas
+```
+
+Tres reglas sostienen el diseño:
+
+1. **Cada hallazgo apunta a un artículo.** Una regla que no puede citar el texto de la política que aplica no se publica; la prueba del catálogo falla cuando una sección pierde su regla.
+2. **No se sube nada.** La herramienta lee archivos locales y escribe archivos locales. La interfaz web hace el trabajo en el navegador, y lo dice en la página.
+3. **La herramienta dice lo que no puede ver.** No tiene acceso a tu cuenta, tu calificación de calidad ni tu historial de plantillas, y cada informe lo dice en lugar de insinuar un veredicto que no puede dar.
+
+## Lo que esto no es
+
+- **No es una decisión de Meta.** Un aprobado aquí no es una aprobación, y un hallazgo aquí no es un rechazo. Solo Meta aprueba plantillas y solo Meta restringe números.
+- **No es asesoramiento legal.** Es una lectura cuidadosa de la política publicada, con el artículo citado para que lo compruebes tú.
+- **No escanea tu cuenta.** Sin acceso a la API, sin token, sin datos de cuenta. Lee los archivos que le das.
+- **No garantiza nada sobre la ventana de 24 horas.** Sin tipos de envío en el log, la ventana no se calcula, y la salida lo dice en lugar de adivinar.
+- **No es un traductor de la política.** El artículo se cita en su redacción oficial en inglés en todos los idiomas; solo se traducen las palabras de la herramienta.
+- **No sustituye a leer la política.** Cubre cada sección para la que tiene una regla, y el catálogo muestra exactamente cuáles son.
+
+## Hoja de ruta
+
+Nada de lo de abajo se declara hecho.
+
+- [ ] Leer la lista de plantillas de Meta directamente con un token que tú aportes, solo lectura, para que la previsión use tu historial real de aprobaciones
+- [ ] Un editor de reglas: añadir una regla con su artículo y su prueba sin tocar el motor
+- [ ] Una GitHub Action que comente los hallazgos en el pull request que cambió el texto
+- [ ] Más dialectos árabes en las reglas de texto, con el mismo estándar de evidencia
+- [ ] Un modo de diferencias: qué cambió entre dos ejecuciones del mismo bot
+
+## Contribuir
+
+```bash
+python3 -m unittest discover -s tests -v   # 282 pruebas, unos 5 segundos
+python3 scripts/gen_catalogue.py           # reescribe docs/rule-catalogue.md
+```
+
+Una regla nueva necesita el artículo que aplica, la cita, una corrección y una prueba. Si cambias una cifra que este README declara, vuelve a medirla en el mismo pull request; `tests/test_docs.py` te dirá cuando el README y el código no coincidan. Las reglas completas están en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Comunidad
+
+- **Issues:** <https://github.com/Saferico/whatsapp-policy-checker/issues> es el único canal. No hay Discord, ni sala de chat, ni lista de correo.
+- **Seguridad:** abre un issue que describa el impacto sin un exploit funcional, y se acordará un canal privado.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
+
+---
+
+Hecho para nuestra propia automatización de WhatsApp en [Talkixa](https://talkixa.com). Es una herramienta independiente: Talkixa no ejecuta estas comprobaciones por ti.
