@@ -1,6 +1,9 @@
 # Changelog
 
+
 Every version below is on `main`, with the tests that cover it.
+
+**Version note (21 December 2026):** the top entry below is on `main`, but `pyproject.toml` still declares `1.0.0` and the tag cut today is `v1.0.0`. The version bump to 1.1 is pending; until it lands, the badge in the README points at the `v1.0.0` tag.
 
 ## 1.1
 

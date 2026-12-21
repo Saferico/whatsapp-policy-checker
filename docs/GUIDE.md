@@ -1,0 +1,109 @@
+# Using wa-policy-check
+
+Quickstart, a worked example on the sample bot, the questions that come up, and what to do when something looks wrong.
+
+- [Quickstart](#quickstart)
+- [A worked example: one finding, one fix](#a-worked-example-one-finding-one-fix)
+- [FAQ](#faq)
+- [Troubleshooting](#troubleshooting)
+
+## Quickstart
+
+```bash
+git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp-policy-checker
+python3 -m wapc check samples/nile-home-bot.json
+```
+
+Python 3.10 or newer, nothing to install. The output is the score, the severity counts, the template review forecast, and every finding with the clause it breaks.
+
+The web UI, which does the same work in the browser:
+
+```bash
+python3 -m wapc serve        # http://127.0.0.1:8000
+```
+
+Four inputs are understood: a JSON bot description, Meta's template JSON (one template, a list, or the `{"data": [...]}` page), a Cloud API webhook log or a one-line-per-send log, and plain text.
+
+```bash
+python3 -m wapc check samples/meta-templates.json     # Meta's own template shape
+python3 -m wapc scan samples/webhook-log.jsonl        # what actually went out
+python3 -m wapc check samples/nile-home-bot.json --pdf report.pdf --lang ar
+```
+
+Exit codes: `0` clean, `1` a critical finding. That is what CI gates on.
+
+## A worked example: one finding, one fix
+
+Take the first finding the sample bot produces.
+
+```
+[1] CRITICAL  Free-form message sent on a trigger the customer did not start
+    where:  flow "Black Friday blast" (broadcast)
+    found:  الرد على الرسالة دي عشان تحجز العرض قبل ما يخلص.
+    policy: 2. WhatsApp Business Platform Specific Terms
+    link:   https://whatsappbusiness.com/policy/#2-whatsapp-business-platform-specific-terms
+    fix:    A flow that starts on a schedule, an API call or a broadcast is outside the
+            24-hour window, so every send in it must be an approved template.
+```
+
+What each line gives you:
+
+- **where** is the flow and the trigger in your own spec, so you can open the file and find it.
+- **found** is the copy itself, in whatever language it was written. Arabic is matched across spellings (إلغاء, الغاء, إِلْغَاء).
+- **policy** and **link** are the clause, quoted, and the section it comes from. You can check the reading yourself in one click.
+- **fix** is written as instructions, not a diagnosis: convert the step to a template, or move it after a step that waits for the customer's reply.
+
+Then let the tool do what it can:
+
+```bash
+python3 -m wapc fix samples/nile-home-bot.json -o /tmp/fixed.json
+python3 -m wapc check /tmp/fixed.json
+```
+
+`wapc fix` rewrites what is safe to rewrite: placeholders, categories, stop lines, opt-out and human-handoff flows, and free-form broadcasts turned into template drafts. It lists what only you can fix, and it never invents an opt-in record or a privacy policy. Re-checking the fixed file shows the score move; what did not move is the list of things a person has to decide.
+
+## FAQ
+
+**Does it talk to Meta?**
+No. No API access, no token, no account data. It reads the files you give it and writes files next to them.
+
+**Is a pass here an approval?**
+No. Only Meta approves templates and only Meta restricts numbers. This is a reading of the published policy, with the clause quoted so you can check it.
+
+**Why is the quoted clause in English when the report is in Arabic?**
+Because that is the text you have to answer to. The tool's own words are translated into all seven languages; the policy text is quoted as published.
+
+**What are the 50 rules?**
+39 on the copy and the spec, 11 on real traffic logs. [rule-catalogue.md](rule-catalogue.md) lists every one by policy section with its quote and link, and a test fails when a section loses its rule.
+
+**What does the 0-100 score mean?**
+It is a summary of the findings, weighted by severity, so you can track progress between runs. It is not a Meta rating and it does not predict a ban.
+
+**Can it tell me whether my number will be restricted?**
+No. It can show the behaviours that lead there in a traffic log — messages after an opt-out, sends outside the 24-hour window, Meta's own error codes — and it labels the quality model as a model, not a verdict.
+
+**Does the PDF work without a network?**
+Yes. The PDF writer, the font subset, Arabic shaping and the right-to-left layout are the standard library. Nothing is fetched.
+
+**Will it read my customers' phone numbers?**
+It reads whatever is in the file you give it, and it writes numbers into findings only as they appear in your log. Redact the logs before sharing a finding with anyone.
+
+## Troubleshooting
+
+**`No module named wapc`.**
+Run the commands from the repository root, or `pip install .` to get the `wa-policy-check` command.
+
+**The web UI shows nothing after "Check it".**
+The work happens in the browser. A Content-Security-Policy extension or a strict corporate browser profile can block the inline script; try a private window, or use the CLI, which does the same work.
+
+**"no send types in this log, so the window is not computed".**
+The log has no send-type field, so the 24-hour window cannot be computed. That sentence is deliberate: the tool will not guess. Include the field, or use a webhook log that carries it.
+
+**A finding looks wrong.**
+Open the clause from the link in the finding and read it. If the reading is wrong, that is a bug worth an issue: include the input, or a shape that reproduces it, with the numbers redacted.
+
+**Arabic text in the PDF comes out disconnected.**
+The writer shapes and reorders Arabic itself. If a specific line looks wrong, open an issue with the string and the language; the test suite covers shaping, so a case it misses is a real gap.
+
+**The catalogue test fails after adding a rule.**
+Run `python3 scripts/gen_catalogue.py` and commit the regenerated `docs/rule-catalogue.md`. The test fails when the catalogue and the rules disagree, which is the point.

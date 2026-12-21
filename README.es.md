@@ -4,7 +4,7 @@
 
 **Pega tu bot de WhatsApp. Obtén el artículo de la política que incumple, la reescritura y una copia corregida — sin conexión, sin cuenta y sin clave de API.**
 
-![version](https://img.shields.io/badge/version-1.0.0-2ea44f)
+[![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
 ![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
@@ -80,6 +80,111 @@ Cada cifra de abajo se midió sobre este árbol, en la máquina indicada bajo la
 
 Máquina: una vCPU Intel Xeon 6975P-C, 2 GB de RAM, Linux 7.3.4, Python 3.10.12.
 
+## Cómo funciona
+
+El diagrama de abajo se genera desde el árbol de módulos con `docs/gen_architecture.py`: los nodos son los archivos de este repositorio y las flechas son las importaciones que existen de verdad entre ellos. El mismo grafo, con el número de líneas por módulo, está en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+```mermaid
+flowchart TD
+  subgraph wapc["wapc"]
+    wapc___init___py["__init__.py"]
+    wapc___main___py["__main__.py"]
+    wapc_appeal_py["appeal.py"]
+    wapc_catalogue_py["catalogue.py"]
+    wapc_cli_py["cli.py"]
+    wapc_engine_py["engine.py"]
+    wapc_fixer_py["fixer.py"]
+    wapc_i18n_py["i18n.py"]
+    wapc_lexicons_py["lexicons.py"]
+    wapc_model_py["model.py"]
+    wapc_pdf_py["pdf.py"]
+    wapc_policy_py["policy.py"]
+    wapc_report_py["report.py"]
+    wapc_risk_py["risk.py"]
+    wapc_rules_py["rules.py"]
+    wapc_server_py["server.py"]
+    wapc_templates_py["templates.py"]
+    wapc_traffic_py["traffic.py"]
+    wapc_traffic_rules_py["traffic_rules.py"]
+    wapc_verticals_py["verticals.py"]
+    wapc_webui_py["webui.py"]
+  end
+  wapc___main___py --> wapc_cli_py
+  wapc_appeal_py --> wapc___init___py
+  wapc_appeal_py --> wapc_engine_py
+  wapc_appeal_py --> wapc_i18n_py
+  wapc_appeal_py --> wapc_pdf_py
+  wapc_appeal_py --> wapc_policy_py
+  wapc_appeal_py --> wapc_report_py
+  wapc_catalogue_py --> wapc___init___py
+  wapc_catalogue_py --> wapc_policy_py
+  wapc_catalogue_py --> wapc_report_py
+  wapc_catalogue_py --> wapc_rules_py
+  wapc_catalogue_py --> wapc_traffic_rules_py
+  wapc_cli_py --> wapc___init___py
+  wapc_cli_py --> wapc_appeal_py
+  wapc_cli_py --> wapc_engine_py
+  wapc_cli_py --> wapc_fixer_py
+  wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_pdf_py
+  wapc_cli_py --> wapc_policy_py
+  wapc_cli_py --> wapc_report_py
+  wapc_cli_py --> wapc_rules_py
+  wapc_cli_py --> wapc_server_py
+  wapc_cli_py --> wapc_traffic_py
+  wapc_cli_py --> wapc_traffic_rules_py
+  wapc_engine_py --> wapc___init___py
+  wapc_engine_py --> wapc_model_py
+  wapc_engine_py --> wapc_policy_py
+  wapc_engine_py --> wapc_risk_py
+  wapc_engine_py --> wapc_rules_py
+  wapc_engine_py --> wapc_templates_py
+  wapc_engine_py --> wapc_traffic_py
+  wapc_engine_py --> wapc_traffic_rules_py
+  wapc_fixer_py --> wapc___init___py
+  wapc_fixer_py --> wapc_engine_py
+  wapc_fixer_py --> wapc_model_py
+  wapc_fixer_py --> wapc_rules_py
+  wapc_fixer_py --> wapc_templates_py
+  wapc_lexicons_py --> wapc_rules_py
+  wapc_pdf_py --> wapc___init___py
+  wapc_pdf_py --> wapc_i18n_py
+  wapc_pdf_py --> wapc_policy_py
+  wapc_pdf_py --> wapc_report_py
+  wapc_report_py --> wapc___init___py
+  wapc_report_py --> wapc_engine_py
+  wapc_report_py --> wapc_i18n_py
+  wapc_report_py --> wapc_policy_py
+  wapc_report_py --> wapc_rules_py
+  wapc_rules_py --> wapc___init___py
+  wapc_rules_py --> wapc_lexicons_py
+  wapc_rules_py --> wapc_model_py
+  wapc_rules_py --> wapc_policy_py
+  wapc_rules_py --> wapc_templates_py
+  wapc_rules_py --> wapc_verticals_py
+  wapc_server_py --> wapc___init___py
+  wapc_server_py --> wapc_appeal_py
+  wapc_server_py --> wapc_engine_py
+  wapc_server_py --> wapc_fixer_py
+  wapc_server_py --> wapc_i18n_py
+  wapc_server_py --> wapc_model_py
+  wapc_server_py --> wapc_pdf_py
+  wapc_server_py --> wapc_policy_py
+  wapc_server_py --> wapc_report_py
+  wapc_server_py --> wapc_rules_py
+  wapc_server_py --> wapc_traffic_py
+  wapc_server_py --> wapc_webui_py
+  wapc_templates_py --> wapc_model_py
+  wapc_templates_py --> wapc_rules_py
+  wapc_traffic_rules_py --> wapc_model_py
+  wapc_traffic_rules_py --> wapc_rules_py
+  wapc_traffic_rules_py --> wapc_traffic_py
+  wapc_webui_py --> wapc___init___py
+  wapc_webui_py --> wapc_i18n_py
+  wapc_webui_py --> wapc_policy_py
+  wapc_webui_py --> wapc_report_py
+```
+
 ## Arquitectura
 
 Un paquete, solo la biblioteca estándar, ningún servicio que ejecutar.
@@ -126,6 +231,8 @@ Nada de lo de abajo se declara hecho.
 - [ ] Una GitHub Action que comente los hallazgos en el pull request que cambió el texto
 - [ ] Más dialectos árabes en las reglas de texto, con el mismo estándar de evidencia
 - [ ] Un modo de diferencias: qué cambió entre dos ejecuciones del mismo bot
+
+Una guía más larga — inicio rápido, un ejemplo trabajado, las preguntas frecuentes y la resolución de problemas — está en [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Contribuir
 
