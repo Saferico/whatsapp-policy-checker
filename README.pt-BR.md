@@ -13,6 +13,8 @@
 
 ![A interface web local: o bot de exemplo é carregado, verificado, e os resultados aparecem — uma pontuação, nove achados críticos e o primeiro achado com o texto da política citado e a correção](docs/hero.gif)
 
+[▶ demo.mp4](docs/demo.mp4) · 22.2 s · 1180x760 · H.264 · no audio
+
 *Gravado da interface web rodando, não é maquete: `python3 -m wapc serve`, carregar o exemplo, verificar, e os achados.*
 
 ## Por que isto existe

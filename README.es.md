@@ -13,6 +13,8 @@
 
 ![La interfaz web local: se carga el bot de ejemplo, se comprueba y aparecen los resultados — una puntuación, nueve hallazgos críticos y el primer hallazgo con el texto de la política citado y la corrección](docs/hero.gif)
 
+[▶ demo.mp4](docs/demo.mp4) · 22.2 s · 1180x760 · H.264 · no audio
+
 *Grabado de la interfaz web en funcionamiento, no de una maqueta: `python3 -m wapc serve`, cargar el ejemplo, comprobar, y los hallazgos.*
 
 ## Por qué existe esto
