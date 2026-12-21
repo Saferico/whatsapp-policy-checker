@@ -1,0 +1,35 @@
+{"ts": "2026-12-17T09:00:00Z", "direction": "in", "from": "+12025550101", "type": "text", "text": "عندكم سرير 160 سم؟"}
+{"ts": "2026-12-17T09:02:00Z", "to": "+12025550101", "type": "text", "text": "أيوه متوفر، تحبي أبعتلك الصور؟"}
+{"ts": "2026-12-17T19:20:00Z", "direction": "in", "from": "+12025550102", "type": "text", "text": "الاوردر وصل، شكرا"}
+{"ts": "2026-12-18T11:40:00Z", "to": "+12025550101", "type": "text", "text": "لسه مهتمة بالسرير؟ عندنا خصم النهاردة.", "campaign": "winter-warmup"}
+{"ts": "2026-12-18T15:00:00Z", "direction": "in", "from": "+12025550102", "type": "text", "text": "STOP"}
+{"ts": "2026-12-18T15:01:00Z", "to": "+12025550102", "type": "text", "text": "تم إلغاء الاشتراك، مش هتوصلك رسائل تانية مننا."}
+{"ts": "2026-12-19T10:15:00Z", "to": "+12025550102", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550110", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550111", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550112", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550113", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550114", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550115", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550116", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550117", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550118", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550119", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550120", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550121", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550122", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550123", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550124", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550125", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550126", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550127", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550128", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550129", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550130", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550131", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550132", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550133", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550134", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-19T10:20:00Z", "to": "+12025550135", "type": "template", "category": "marketing", "template": {"name": "winter_sale_2026", "category": "marketing"}, "campaign": "winter-sale"}
+{"ts": "2026-12-20T07:35:00Z", "direction": "in", "from": "+12025550101", "type": "text", "text": "عايزة أعرف المقاسات"}
+{"ts": "2026-12-20T07:36:00Z", "to": "+12025550101", "type": "template", "category": "utility", "template": {"name": "size_guide_2026", "category": "utility"}}

@@ -1,0 +1,42 @@
+name: action self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 --version
+      - name: Run the action on the sample bot
+        id: check
+        uses: ./
+        with:
+          path: samples/nile-home-bot.json
+          fail-on: ""          # the sample is a bad bot on purpose: findings are expected
+          sarif: wapc.sarif
+          pdf: wapc-report.pdf
+          lang: ar
+      - name: The report files are real
+        run: |
+          set -euo pipefail
+          test -s wapc.sarif
+          test -s wapc-report.pdf
+          head -c 5 wapc-report.pdf | grep -q '%PDF-'
+      - name: Upload the SARIF to code scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: wapc.sarif
+      - name: Run the action on a traffic log
+        uses: ./
+        with:
+          path: samples/webhook-log.jsonl
+          fail-on: ""
+          lang: en

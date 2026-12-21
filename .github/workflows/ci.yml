@@ -1,0 +1,52 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    # The runner's own python3, no download: 3.10 on 22.04, 3.12 on 24.04.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: ["ubuntu-22.04", "ubuntu-24.04"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show the interpreter
+        run: python3 --version
+      - name: Run the test suite
+        run: python3 -m unittest discover -s tests -v
+      - name: Check the sample bot
+        run: python3 -m wapc check samples/nile-home-bot.json
+      - name: Check the Meta template sample
+        run: python3 -m wapc check samples/meta-templates.json
+      - name: Fix the sample bot
+        run: python3 -m wapc fix samples/nile-home-bot.json -o /tmp/fixed.json && python3 -m wapc check /tmp/fixed.json
+      - name: Write the PDF report
+        run: python3 -m wapc check samples/nile-home-bot.json --pdf /tmp/report.pdf --lang ar && test -s /tmp/report.pdf
+      - name: Build the appeal letter
+        run: python3 -m wapc appeal samples/nile-home-bot.json --number "+1 202 555 0100" --pdf /tmp/appeal.pdf && test -s /tmp/appeal.pdf
+      - name: Rule catalogue is current
+        run: python3 scripts/gen_catalogue.py && git diff --exit-code docs/rule-catalogue.md
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t wa-policy-check .
+      - name: Run the checker inside the image
+        run: docker run --rm wa-policy-check python3 -m wapc check samples/nile-home-bot.json
+      - name: The web UI answers inside the image
+        run: |
+          set -euo pipefail
+          docker run -d --name wapc -p 8000:8000 wa-policy-check
+          for _ in $(seq 1 25); do
+            sleep 1
+            if curl -fsS http://127.0.0.1:8000/health; then ok=1; break; fi
+          done
+          docker logs wapc || true
+          docker rm -f wapc
+          test "${ok:-}" = "1"

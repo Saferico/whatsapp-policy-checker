@@ -1,0 +1,58 @@
+{
+  "data": [
+    {
+      "name": "order_shipped",
+      "language": "en",
+      "category": "UTILITY",
+      "status": "APPROVED",
+      "components": [
+        {"type": "HEADER", "format": "TEXT", "text": "Your order is on its way"},
+        {"type": "BODY", "text": "Hi {{1}}, order {{2}} left our warehouse today and should arrive on {{3}}. Track it with the button below.",
+         "example": {"body_text": [["Mona", "#1042", "Thursday 12 March"]]}},
+        {"type": "FOOTER", "text": "Nile Home customer care"},
+        {"type": "BUTTONS", "buttons": [
+          {"type": "URL", "text": "Track my order", "url": "https://nilehome.example/track/{{1}}", "example": ["1042"]}
+        ]}
+      ]
+    },
+    {
+      "name": "Weekend Sale",
+      "language": "en",
+      "category": "UTILITY",
+      "status": "APPROVED",
+      "components": [
+        {"type": "HEADER", "format": "TEXT", "text": "🔥 *WEEKEND SALE* 🔥"},
+        {"type": "BODY", "text": "{{1}} {{3}} enjoy 30% off sofas this weekend only, shop now: https://bit.ly/nh-sale {{4}}"},
+        {"type": "BUTTONS", "buttons": [
+          {"type": "QUICK_REPLY", "text": "Interested"},
+          {"type": "URL", "text": "Shop", "url": "https://nilehome.example/sale"},
+          {"type": "QUICK_REPLY", "text": "Remind me later"}
+        ]}
+      ]
+    },
+    {
+      "name": "login_code",
+      "language": "ar",
+      "category": "MARKETING",
+      "status": "PENDING",
+      "components": [
+        {"type": "BODY", "text": "رمز التحقق الخاص بك هو {{1}}. لا تشاركه مع أحد.",
+         "example": {"body_text": [["482910"]]}}
+      ]
+    },
+    {
+      "name": "new_arrivals_ar",
+      "language": "ar",
+      "category": "MARKETING",
+      "status": "APPROVED",
+      "components": [
+        {"type": "BODY", "text": "أهلا {{1}}، وصلت تشكيلة الأنتريهات الجديدة في كل الفروع. تحب نبعتلك الكتالوج؟",
+         "example": {"body_text": [["أحمد"]]}},
+        {"type": "BUTTONS", "buttons": [
+          {"type": "QUICK_REPLY", "text": "ابعت الكتالوج"},
+          {"type": "QUICK_REPLY", "text": "Stop promotions"}
+        ]}
+      ]
+    }
+  ]
+}

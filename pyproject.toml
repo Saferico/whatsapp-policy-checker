@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wa-policy-check"
+version = "1.0.0"
+description = "Check a WhatsApp bot's flows, templates and copy against Meta's WhatsApp Business Messaging Policy"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Haithem Ragab" }]
+keywords = ["whatsapp", "policy", "compliance", "chatbot", "meta", "linter"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Communications :: Chat",
+]
+dependencies = []
+
+[project.scripts]
+wa-policy-check = "wapc.cli:main"
+
+[tool.setuptools]
+packages = ["wapc"]

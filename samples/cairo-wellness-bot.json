@@ -1,0 +1,47 @@
+{
+  "business": {
+    "name": "Cairo Wellness",
+    "channel": "business_app",
+    "profile": {
+      "about": "Vitamins, supplements and pharmacist advice, delivered in Cairo.",
+      "website": "https://cairo-wellness.example",
+      "email": "care@cairo-wellness.example",
+      "privacy_policy_url": "https://cairo-wellness.example/privacy",
+      "operating_countries": ["EG"],
+      "verticals": ["medical"]
+    }
+  },
+  "flows": [
+    {
+      "id": "menu",
+      "name": "Main menu",
+      "trigger": "inbound_message",
+      "nodes": [
+        {"type": "send_text", "text": "اختر 1 للمنتجات، 2 للاستشارة، 3 للتوصيل."},
+        {"type": "handoff", "channel": "human_agent"}
+      ]
+    },
+    {
+      "id": "offers",
+      "name": "Weekly offers",
+      "trigger": "keyword",
+      "keywords": ["offers", "عروض"],
+      "opt_in": {"collected": true, "proof": "checkout checkbox 2026-11-02", "scope": ["marketing"]},
+      "nodes": [
+        {"type": "send_template", "template": "offer_week"},
+        {"type": "send_text", "text": "ابعت أعراضك وهنقولك الجرعة المناسبة."}
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "name": "offer_week",
+      "category": "marketing",
+      "language": "ar",
+      "body": "This week only: 20% off vitamin D and omega 3. Order on WhatsApp."
+    }
+  ],
+  "messages": [
+    "Our pharmacist answers dosage questions in chat, including for prescription medicines."
+  ]
+}

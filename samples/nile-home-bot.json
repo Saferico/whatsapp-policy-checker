@@ -1,0 +1,125 @@
+{
+  "business": {
+    "name": "Nile Home",
+    "channel": "cloud_api",
+    "profile": {
+      "about": "Home goods delivered across Egypt in 48 hours. Furniture, kitchen, bedding.",
+      "description": "Nile Home - furniture and kitchenware. Support 9am-9pm.",
+      "website": "https://nilehome.example",
+      "email": "care@nilehome.example",
+      "operating_countries": ["EG"]
+    }
+  },
+  "flows": [
+    {
+      "id": "welcome",
+      "name": "Welcome menu",
+      "trigger": "inbound_message",
+      "nodes": [
+        {
+          "type": "send_text",
+          "text": "أهلاً بيك في Nile Home 👋\nاكتب 1 لحالة الأوردر، 2 للعروض، 3 للتوصيل."
+        },
+        {
+          "type": "send_text",
+          "text": "لأي استفسار عن المنتجات ابعتلنا هنا وهنرد عليك في نفس اليوم."
+        }
+      ]
+    },
+    {
+      "id": "black_friday",
+      "name": "Black Friday blast",
+      "trigger": "broadcast",
+      "audience": {"source": "purchased_list", "size": 12000},
+      "opt_in": {"collected": false},
+      "nodes": [
+        {"type": "send_template", "template": "bf_2026"},
+        {
+          "type": "send_text",
+          "text": "الرد على الرسالة دي عشان تحجز العرض قبل ما يخلص."
+        }
+      ]
+    },
+    {
+      "id": "order_status",
+      "name": "Order status push",
+      "trigger": "api",
+      "nodes": [
+        {"type": "send_text", "text": "أوردرك رقم {{order_id}} في الطريق، المتوقع يوصل بكرة."}
+      ]
+    },
+    {
+      "id": "checkout",
+      "name": "Card checkout",
+      "trigger": "inbound_message",
+      "nodes": [
+        {"type": "collect", "field": "card_number"},
+        {
+          "type": "send_text",
+          "text": "ابعتلنا رقم الكارت والـ CVV عشان نكمل الدفع."
+        }
+      ]
+    },
+    {
+      "id": "kyc",
+      "name": "High-value order check",
+      "trigger": "inbound_message",
+      "nodes": [
+        {"type": "collect", "field": "national_id"},
+        {"type": "send_text", "text": "ابعت صورة البطاقة عشان نأكد الأوردر."}
+      ]
+    },
+    {
+      "id": "winback",
+      "name": "Win-back campaign",
+      "trigger": "scheduled",
+      "audience": {"source": "imported_contacts", "size": 4200},
+      "nodes": [
+        {
+          "type": "send_text",
+          "text": "Last chance! You have won a 200 EGP voucher. Claim your prize before it expires in 10 minutes."
+        }
+      ]
+    },
+    {
+      "id": "refunds",
+      "name": "Refund questions",
+      "trigger": "keyword",
+      "keywords": ["refund", "استرجاع"],
+      "nodes": [
+        {
+          "type": "send_text",
+          "text": "الاسترجاع خلال 14 يوم من الاستلام، بشرط إن المنتج في علبته."
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "name": "bf_2026",
+      "category": "utility",
+      "language": "ar",
+      "body": "Black Friday at Nile Home: 50% off everything. Free delivery over 500 EGP. Shop now: https://nilehome.example/bf"
+    },
+    {
+      "name": "order_update",
+      "category": "utility",
+      "language": "ar",
+      "body": "أوردرك رقم {{1}} خرج للتوصيل، المتوقع يوصل النهاردة."
+    },
+    {
+      "name": "voucher_200",
+      "category": "marketing",
+      "language": "en",
+      "body": "A 200 EGP voucher is waiting on your account. Reply YES to use it this week."
+    }
+  ],
+  "data_collection": [
+    {"field": "card_number", "purpose": "payment"},
+    {"field": "national_id", "purpose": "high-value order verification"}
+  ],
+  "messages": [
+    "Share your order in our public group so other buyers can see your number.",
+    "بنشر تقييمات العملاء بأسمائهم في الجروب عشان الناس تطمن."
+  ]
+}

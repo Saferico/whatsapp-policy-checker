@@ -1,0 +1,60 @@
+name: WhatsApp policy check
+description: Check a WhatsApp bot spec, Meta template JSON, or a message log against the WhatsApp Business Messaging Policy and Meta's template review rules.
+branding:
+  icon: message-circle
+  color: green
+inputs:
+  path:
+    description: Bot spec, Meta template JSON, text file, webhook log or send log to check
+    required: true
+  fail-on:
+    description: Fail the job on a finding at this severity or worse (critical, high, medium, low). Empty to never fail.
+    required: false
+    default: critical
+  fail-under:
+    description: Fail the job below this score (0-100). Empty to skip.
+    required: false
+    default: ""
+  sarif:
+    description: Path to write a SARIF file for GitHub code scanning. Empty to skip.
+    required: false
+    default: ""
+  pdf:
+    description: Path to write a PDF report. Empty to skip.
+    required: false
+    default: ""
+  lang:
+    description: Language of the HTML and PDF report (en, ar, fr, es, pt, de, tr).
+    required: false
+    default: en
+  markdown:
+    description: Add the Markdown summary to the job summary.
+    required: false
+    default: "true"
+runs:
+  using: composite
+  steps:
+    # The runner's python3, deliberately: a policy checker should not need a
+    # download before it can start. Ubuntu runners ship 3.10 or 3.12.
+    - name: Check
+      shell: bash
+      env:
+        WAPC_PATH: ${{ inputs.path }}
+        WAPC_FAIL_ON: ${{ inputs.fail-on }}
+        WAPC_FAIL_UNDER: ${{ inputs.fail-under }}
+        WAPC_SARIF: ${{ inputs.sarif }}
+        WAPC_PDF: ${{ inputs.pdf }}
+        WAPC_LANG: ${{ inputs.lang }}
+        WAPC_MARKDOWN: ${{ inputs.markdown }}
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="${GITHUB_ACTION_PATH}${PYTHONPATH:+:$PYTHONPATH}"
+        if [ "$WAPC_MARKDOWN" = "true" ]; then
+          python3 -m wapc check "$WAPC_PATH" --markdown >> "$GITHUB_STEP_SUMMARY" || true
+        fi
+        args=(check "$WAPC_PATH" --lang "$WAPC_LANG")
+        [ -n "$WAPC_FAIL_ON" ] && args+=(--fail-on "$WAPC_FAIL_ON")
+        [ -n "$WAPC_FAIL_UNDER" ] && args+=(--fail-under "$WAPC_FAIL_UNDER")
+        [ -n "$WAPC_SARIF" ] && args+=(--sarif "$WAPC_SARIF")
+        [ -n "$WAPC_PDF" ] && args+=(--pdf "$WAPC_PDF")
+        python3 -m wapc "${args[@]}"

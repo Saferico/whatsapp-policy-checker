@@ -1,0 +1,490 @@
+"""The web UI and JSON API: paste a bot spec, get the report.
+
+Runs on the standard library only. Everything stays on the machine that runs
+it: there is no outbound call anywhere in this file, and nothing pasted is
+stored. It is safe to host publicly as a free service: request bodies are
+capped, every response carries strict security headers, and input is never
+executed or written to disk.
+
+Endpoints:
+  GET  /            the form (add ?lang=ar for Arabic)
+  POST /check       form or JSON {"spec": "..."} -> HTML report
+  POST /api/check   JSON spec, or {"spec": "..."} -> JSON result
+  POST /api/fix     JSON spec -> {"changes", "manual", "score_before", "score_after", "spec"}
+  GET  /api/rules   every rule and its clause
+  GET  /health      "ok"
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from . import engine, fixer, i18n, model, pdf, policy, report, traffic, webui
+from .rules import RULES
+
+MAX_BODY = 1_000_000  # 1 MB is far more than any bot spec; anything bigger is refused
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; "
+        "connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
+
+SAMPLE_PATH = Path(__file__).resolve().parent.parent / "samples" / "nile-home-bot.json"
+
+FORM_CSS = """
+body { margin:0; background:#fbfbfc; color:#101828;
+  font:15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 34px 24px 60px; }
+header.top { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:26px; }
+.brand { font-weight:700; font-size:19px; letter-spacing:-0.01em; }
+.brand span { color:#667085; font-weight:500; }
+.pill { font-size:12.5px; border:1px solid #e4e7ec; background:#fff; border-radius:999px;
+  padding:5px 11px; color:#667085; text-decoration:none; }
+h1 { font-size:26px; margin:0 0 8px; letter-spacing:-0.02em; }
+.sub { color:#667085; margin:0 0 22px; font-size:14px; max-width:70ch; }
+textarea { width:100%; min-height:340px; padding:14px; border:1px solid #d0d5dd; border-radius:10px;
+  font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#fff; color:#101828; }
+.row { display:flex; align-items:center; gap:14px; margin-top:14px; flex-wrap:wrap; }
+button { background:#101828; color:#fff; border:0; border-radius:8px; padding:11px 18px;
+  font-size:14.5px; font-weight:600; cursor:pointer; }
+button:hover { background:#1d2939; }
+button.ghost { background:#fff; color:#101828; border:1px solid #d0d5dd; }
+button.ghost:hover { background:#f2f4f7; }
+.hint { color:#667085; font-size:13px; }
+footer { margin-top:34px; border-top:1px solid #e4e7ec; padding-top:16px; color:#667085; font-size:13px; }
+footer a { color:#175cd3; text-decoration:none; }
+.err { background:#fef3f2; border:1px solid #fecdca; color:#b42318; padding:11px 13px;
+  border-radius:8px; margin-bottom:16px; }
+"""
+
+
+def _sample_text() -> str:
+    if SAMPLE_PATH.exists():
+        return SAMPLE_PATH.read_text(encoding="utf-8")
+    return "{\n  \"business\": {\"name\": \"My shop\"},\n  \"flows\": []\n}\n"
+
+
+FORM_AR = {
+    "h1": "رقمك هيتقفل بسبب البوت ده؟",
+    "sub": (
+        "الصق فلوهات البوت والقوالب والرسائل كـ JSON، أو الصق قوالب Meta زي ما هي من WhatsApp "
+        "Manager أو الـ API، أو الصق نص الرسائل بس. الأداة بتطلع اللي بيكسر سياسة واتساب للأعمال، "
+        "وبتقتبس البند، وبتديك الحل. مجانية بالكامل، ومفيش أي حاجة بتتحفظ أو بتتبعت لأي مكان."
+    ),
+    "button": "افحص البوت",
+    "fix": "صلّح أوتوماتيك",
+    "hint": "من الترمينال:",
+}
+
+
+def form_page(message: str = "", spec: str | None = None, lang: str = "en") -> str:
+    ar = lang == "ar"
+    spec = _sample_text() if spec is None else spec
+    banner = f'<div class="err">{html.escape(message)}</div>' if message else ""
+    h1 = FORM_AR["h1"] if ar else "Will this bot get your number restricted?"
+    sub = FORM_AR["sub"] if ar else (
+        "Paste your bot's flows, templates and message copy as JSON (schema in the README), "
+        "Meta's template JSON as it comes from WhatsApp Manager or the API, a Cloud API webhook "
+        "log, a send log, or plain message text. The tool flags what breaks the WhatsApp Business "
+        "Messaging Policy and Meta's template review rules, quotes the clause, and gives you the "
+        "rewrite. A log is read as traffic: real timestamps and Meta's own error codes. Free, and "
+        "nothing you paste is stored or sent anywhere."
+    )
+    switch = (
+        '<a class="pill" href="/">English</a>' if ar else '<a class="pill" href="/?lang=ar">العربية</a>'
+    )
+    direction = ' dir="rtl"' if ar else ""
+    return f"""<!doctype html>
+<html lang="{'ar' if ar else 'en'}"{direction}><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wa-policy-check</title><style>{FORM_CSS}</style></head>
+<body><div class="wrap">
+<header class="top">
+  <div class="brand">wa-policy-check <span>WhatsApp policy checker</span></div>
+  <div class="row" style="margin:0">{switch}
+  <a class="pill" href="{report.TALKIXA_URL}" target="_blank" rel="noopener">Built at Talkixa &nearr;</a></div>
+</header>
+<h1>{html.escape(h1)}</h1>
+<p class="sub">{html.escape(sub)}</p>
+{banner}
+<form method="post" action="/check">
+  <input type="hidden" name="lang" value="{'ar' if ar else 'en'}">
+  <textarea name="spec" spellcheck="false" dir="ltr">{html.escape(spec)}</textarea>
+  <div class="row">
+    <button type="submit" name="action" value="check">{html.escape(FORM_AR["button"] if ar else "Check my bot")}</button>
+    <button type="submit" name="action" value="fix" class="ghost">{html.escape(FORM_AR["fix"] if ar else "Fix it for me")}</button>
+    <span class="hint">{html.escape(FORM_AR["hint"] if ar else "From a terminal:")} <code dir="ltr">python3 -m wapc check your-bot.json</code></span>
+  </div>
+</form>
+<footer>
+  <p>{html.escape(report.TALKIXA_LINE)} <a href="{report.TALKIXA_URL}" target="_blank" rel="noopener">talkixa.com</a></p>
+</footer>
+</div></body></html>"""
+
+
+def _lang(value: str) -> str:
+    return i18n._norm(value)
+
+
+def _localised(data: dict, payload: object) -> dict:
+    """Findings carry their title and fix in the language the caller asked for."""
+    lang = _lang(str(payload.get("lang"))) if isinstance(payload, dict) else "en"
+    if lang == "en":
+        return data
+    for finding in data.get("findings", []):
+        title, fix = i18n.rule_text(finding.get("rule", ""), finding.get("title", ""), finding.get("fix", ""), lang)
+        finding["title"], finding["fix"] = title, fix
+        finding["severity_label"] = i18n.severity_label(finding.get("severity", ""), lang, finding.get("severity_label", ""))
+    data["summary"]["risk_line"] = i18n.risk_line(data["summary"].get("worst_severity", "none"), lang, data["summary"].get("risk_line", ""))
+    return data
+
+
+def _payload(raw: str) -> dict:
+    """The JSON body of an API call, or {} when it is not an object."""
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise model.SpecError(f"the request body was not valid JSON: {exc.msg}") from exc
+    if not isinstance(data, dict):
+        raise model.SpecError('send {"spec": "..."} as the JSON body')
+    return data
+
+
+def check_text(text: str):
+    """Pasted text -> a Result, whether it is a spec or a traffic log."""
+    if traffic.looks_like_traffic(text):
+        try:
+            return engine.check_traffic(traffic.loads(text, source="pasted log"))
+        except traffic.TrafficError as exc:
+            raise model.SpecError(str(exc)) from exc
+    bot, _ = parse_spec(text)
+    return engine.check(bot)
+
+
+def parse_spec(text: str) -> tuple[model.Bot, object]:
+    """Pasted text -> (bot, raw JSON or None). Raises model.SpecError on bad input."""
+    stripped = text.strip().lstrip("\ufeff")
+    if not stripped:
+        raise model.SpecError("paste a bot spec or some message copy first")
+    if stripped[:1] in {"{", "["}:
+        try:
+            data = json.loads(stripped)
+        except json.JSONDecodeError as exc:
+            raise model.SpecError(
+                f"that is not valid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}"
+            ) from exc
+        return model.Bot.from_dict(data, source="pasted into the web UI"), data
+    return model.Bot.from_text(stripped, source="pasted message copy"), None
+
+
+def check_spec(text: str, lang: str = "en") -> str:
+    """Turn pasted text into a report page. Raises model.SpecError on bad input.
+
+    A Cloud API webhook log or a send log is read as traffic; everything else is
+    read as a bot spec, template JSON or plain copy."""
+    if traffic.looks_like_traffic(text):
+        try:
+            log = traffic.loads(text, source="pasted log")
+        except traffic.TrafficError as exc:
+            raise model.SpecError(str(exc)) from exc
+        return report.to_html(engine.check_traffic(log), lang=lang)
+    bot, _ = parse_spec(text)
+    return report.to_html(engine.check(bot), lang=lang)
+
+
+def fix_page(text: str, lang: str = "en") -> str:
+    """Run the fixer and show the corrected spec with what changed and what is left."""
+    if traffic.looks_like_traffic(text):
+        raise model.SpecError("automatic fixes work on a bot spec or template JSON; a message log can only be checked")
+    _, data = parse_spec(text)
+    if data is None:
+        raise model.SpecError("automatic fixes need a JSON spec or Meta template JSON, not plain text")
+    result = fixer.fix(data)
+    ar = lang == "ar"
+    fixed = json.dumps(result.spec, indent=2, ensure_ascii=False)
+    changes = "".join(f"<li>{html.escape(c)}</li>" for c in result.changes) or "<li>-</li>"
+    manual = "".join(f"<li>{html.escape(m)}</li>" for m in result.manual) or "<li>-</li>"
+    t = {
+        "title": "التصليح الأوتوماتيك" if ar else "Automatic fixes",
+        "score": "الدرجة" if ar else "Score",
+        "changed": "اللي اتصلح" if ar else "Changed for you",
+        "manual": "محتاج منك" if ar else "Needs you",
+        "spec": "الملف بعد التصليح" if ar else "The fixed spec",
+        "again": "افحص الملف الجديد" if ar else "Check the fixed spec",
+    }
+    direction = ' dir="rtl"' if ar else ""
+    return f"""<!doctype html>
+<html lang="{'ar' if ar else 'en'}"{direction}><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wa-policy-check fixes</title><style>{FORM_CSS}
+li {{ margin: 4px 0; }} .score {{ font-size: 22px; font-weight: 700; }}</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand">wa-policy-check <span>WhatsApp policy checker</span></div>
+<a class="pill" href="/{'?lang=ar' if ar else ''}">&larr;</a></header>
+<h1>{t["title"]}</h1>
+<p class="score">{t["score"]}: {result.before.score} &rarr; {result.after.score} / 100</p>
+<h2>{t["changed"]}</h2><ul dir="auto">{changes}</ul>
+<h2>{t["manual"]}</h2><ul dir="auto">{manual}</ul>
+<h2>{t["spec"]}</h2>
+<form method="post" action="/check">
+  <input type="hidden" name="lang" value="{'ar' if ar else 'en'}">
+  <textarea name="spec" spellcheck="false" dir="ltr">{html.escape(fixed)}</textarea>
+  <div class="row"><button type="submit" name="action" value="check">{t["again"]}</button></div>
+</form>
+</div></body></html>"""
+
+
+def rules_payload() -> list[dict]:
+    out = []
+    for rule in RULES:
+        clause = policy.get(rule.clause)
+        out.append({
+            "id": rule.id, "title": rule.title, "severity": rule.severity,
+            "title_ar": i18n.RULES_AR.get(rule.id, ("", ""))[0],
+            "clause": {"section": clause.section, "url": clause.link, "quote": clause.quote,
+                       "paraphrase": clause.paraphrase},
+        })
+    return out
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "wa-policy-check/0.2"
+    sys_version = ""
+    timeout = 20  # seconds a client may take to send its request
+
+    def do_GET(self) -> None:  # noqa: N802
+        url = urlsplit(self.path)
+        lang = _lang(parse_qs(url.query).get("lang", ["en"])[0])
+        if url.path in {"/", "/index.html"}:
+            self._send(200, webui.page(lang, _sample_text()))
+        elif url.path == "/sample.json":
+            self._send(200, _sample_text(), content_type="application/json; charset=utf-8")
+        elif url.path == "/api/rules":
+            self._json(200, {"policy_version": policy.POLICY_LAST_UPDATED, "rules": rules_payload()})
+        elif url.path == "/health":
+            self._send(200, "ok", content_type="text/plain; charset=utf-8")
+        else:
+            self._send(404, "not found", content_type="text/plain; charset=utf-8")
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self.do_GET()
+
+    def do_POST(self) -> None:  # noqa: N802
+        try:
+            self._post()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:  # never leak a traceback, never drop the connection silently
+            try:
+                self._send(500, "the checker could not read this input", content_type="text/plain; charset=utf-8")
+            except Exception:
+                pass
+
+    def _post(self) -> None:
+        path = urlsplit(self.path).path
+        if path not in {"/check", "/api/check", "/api/fix", "/api/pdf", "/api/appeal"}:
+            self._send(404, "not found", content_type="text/plain; charset=utf-8")
+            return
+        raw = self._read_body()
+        if raw is None:
+            return
+        content_type = (self.headers.get("Content-Type") or "").lower()
+        api = path.startswith("/api/")
+
+        if api:
+            self._api(path, raw)
+            return
+
+        lang, action = "en", "check"
+        if "application/json" in content_type:
+            try:
+                payload = json.loads(raw)
+            except json.JSONDecodeError:
+                self._send(400, form_page("the request body was not valid JSON"))
+                return
+            if not isinstance(payload, dict):
+                self._send(400, form_page('send {"spec": "..."} as the JSON body'))
+                return
+            text = str(payload.get("spec") or "")
+            lang = "ar" if payload.get("lang") == "ar" else "en"
+        else:
+            form = parse_qs(raw, max_num_fields=10)
+            text = form.get("spec", [""])[0]
+            lang = "ar" if form.get("lang", [""])[0] == "ar" else "en"
+            action = form.get("action", ["check"])[0]
+        try:
+            page = fix_page(text, lang) if action == "fix" else check_spec(text, lang)
+        except model.SpecError as exc:
+            self._send(400, form_page(str(exc), spec=text, lang=lang))
+            return
+        self._send(200, page)
+
+    # -- helpers --------------------------------------------------------
+    def _read_body(self) -> str | None:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self._send(400, "bad Content-Length", content_type="text/plain; charset=utf-8")
+            return None
+        if length < 0:
+            self._send(400, "bad Content-Length", content_type="text/plain; charset=utf-8")
+            return None
+        if length > MAX_BODY:
+            self._send(413, f"request too large (limit {MAX_BODY // 1000} KB)",
+                       content_type="text/plain; charset=utf-8")
+            return None
+        return self.rfile.read(length).decode("utf-8", "replace")
+
+    def _api(self, path: str, raw: str) -> None:
+        try:
+            payload = json.loads(raw) if raw.strip() else None
+        except json.JSONDecodeError as exc:
+            self._json(400, {"error": f"invalid JSON: {exc.msg} at line {exc.lineno}"})
+            return
+        if payload is None:
+            self._json(400, {"error": "send a bot spec as the JSON body"})
+            return
+        if path in {"/api/pdf", "/api/appeal"}:
+            self._document(path, payload)
+            return
+        # {"spec": "<text or JSON string>"} or the spec itself
+        wrapped = isinstance(payload, dict) and set(payload) <= {"spec", "lang", "ignore"} and "spec" in payload
+        ignore_raw = payload.get("ignore") if wrapped else None
+        ignore_list = (
+            [str(item) for item in ignore_raw if isinstance(item, (str, int))]
+            if isinstance(ignore_raw, list) else []
+        )
+        # A webhook payload or send log, posted as is or as the "spec" value, is traffic.
+        log_text = None
+        if wrapped:
+            value = payload["spec"]
+            log_text = value if isinstance(value, str) else json.dumps(value)
+        else:
+            log_text = raw
+        if log_text and traffic.looks_like_traffic(log_text):
+            if path == "/api/fix":
+                self._json(400, {"error": "fix works on a bot spec or template JSON; a message log can only be scanned"})
+                return
+            try:
+                log = traffic.loads(log_text, source="api")
+            except traffic.TrafficError as exc:
+                self._json(400, {"error": str(exc)})
+                return
+            self._json(200, _localised(engine.check_traffic(log, ignore=ignore_list).to_dict(), payload))
+            return
+        if wrapped:
+            spec_value = payload["spec"]
+            ignore = ignore_list
+            if isinstance(spec_value, str):
+                try:
+                    bot, data = parse_spec(spec_value)
+                except model.SpecError as exc:
+                    self._json(400, {"error": str(exc)})
+                    return
+            else:
+                data = spec_value
+                bot = None
+        else:
+            data, bot, ignore = payload, None, []
+        try:
+            if path == "/api/fix":
+                if data is None:
+                    self._json(400, {"error": "automatic fixes need a JSON spec"})
+                    return
+                self._json(200, fixer.fix(data).to_dict())
+                return
+            if bot is None:
+                bot = model.Bot.from_dict(data, source="api")
+            ignore_list = [str(item) for item in ignore] if isinstance(ignore, list) else []
+            self._json(200, _localised(engine.check(bot, ignore=ignore_list).to_dict(), payload))
+        except model.SpecError as exc:
+            self._json(400, {"error": str(exc)})
+
+    def _document(self, path: str, payload: dict) -> None:
+        """PDF report and appeal letter, built from the same pasted text."""
+        from . import appeal as appeal_mod
+
+        text = payload.get("spec")
+        if not isinstance(text, str) or not text.strip():
+            self._json(400, {"error": "send the spec or log as \"spec\""})
+            return
+        lang = _lang(str(payload.get("lang") or "en"))
+        try:
+            result = check_text(text)
+        except model.SpecError as exc:
+            self._json(400, {"error": str(exc)})
+            return
+        if path == "/api/pdf":
+            self._file(200, pdf.render_report(result, lang=lang), "application/pdf", "policy-report.pdf")
+            return
+        details = appeal_mod.AppealDetails(
+            number=str(payload.get("number") or ""),
+            waba_id=str(payload.get("waba_id") or ""),
+            business=str(payload.get("business") or result.bot.business_name or ""),
+            contact_email=str(payload.get("email") or ""),
+            restricted_on=str(payload.get("restricted_on") or ""),
+            restriction_reason=str(payload.get("reason") or ""),
+            channel=result.bot.channel,
+        )
+        if str(payload.get("format") or "md") == "pdf":
+            self._file(200, appeal_mod.render_pdf(result, details, lang=lang), "application/pdf", "appeal-letter.pdf")
+            return
+        letter = appeal_mod.build(result, details, lang=lang)
+        self._send(200, letter, content_type="text/markdown; charset=utf-8")
+
+    def _json(self, status: int, data: object) -> None:
+        self._send(status, json.dumps(data, ensure_ascii=False, indent=2),
+                   content_type="application/json; charset=utf-8")
+
+    def _send(self, status: int, body: str, content_type: str = "text/html; charset=utf-8") -> None:
+        encoded = body.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(encoded)))
+        for name, value in SECURITY_HEADERS.items():
+            self.send_header(name, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(encoded)
+
+    def _file(self, status: int, data: bytes, content_type: str, filename: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        for name, value in SECURITY_HEADERS.items():
+            self.send_header(name, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def log_message(self, fmt: str, *args) -> None:  # quiet by default; never logs bodies
+        if getattr(self.server, "verbose", False):
+            super().log_message(fmt, *args)
+
+
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 64
+
+
+def serve(host: str = "127.0.0.1", port: int = 8000, verbose: bool = False) -> None:
+    httpd = _Server((host, port), Handler)
+    httpd.verbose = verbose  # type: ignore[attr-defined]
+    print(f"wa-policy-check running at http://{host}:{port}  (Ctrl-C to stop)")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\nstopped")
+    finally:
+        httpd.server_close()
