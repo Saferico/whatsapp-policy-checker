@@ -94,13 +94,47 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     appeal.add_argument("--email", default="", help="the contact email Meta should answer")
     appeal.add_argument("--restricted-on", default="", help="the date the restriction started")
     appeal.add_argument("--reason", default="", help="the reason Meta gave, if it gave one")
-    appeal.add_argument("--lang", choices=("en", "ar"), default="en", help="letter language (en or ar)")
+    appeal.add_argument("--lang", choices=("en", "ar", "fr", "es", "pt", "de", "tr"), default="en",
+                        help="letter language")
     appeal.add_argument("-o", "--output", metavar="FILE", help="where to write the letter (default: stdout)")
     appeal.add_argument("--pdf", metavar="FILE", help="also write the letter as a PDF")
     appeal.add_argument("--min-severity", choices=("critical", "high", "medium", "low"),
                         help="only include findings at this severity or worse")
     appeal.add_argument("--ignore", action="append", default=[], metavar="RULE",
                         help="skip a rule id (repeatable)")
+
+    bench = sub.add_parser(
+        "bench",
+        help="measure the template forecast against Meta's real decisions on your own templates",
+    )
+    bench.add_argument(
+        "path",
+        help="your template export from GET /<WABA_ID>/message_templates (with status, rejected_reason, "
+        "category, previous_category), labelled JSONL rows, or - for stdin",
+    )
+    bench.add_argument("--events", metavar="FILE",
+                       help="optional message_template_status_update webhook log for the same templates")
+    bench.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    bench.add_argument("--markdown", action="store_true", help="print a Markdown summary")
+    bench.add_argument("--min-recall", type=float, metavar="PCT",
+                       help="exit non-zero when fewer than PCT%% of Meta's rejections were forecast")
+
+    quiz = sub.add_parser(
+        "quiz",
+        help="no spec yet? answer 14 questions and get the full report (questions in English or Arabic)",
+    )
+    quiz.add_argument("--answers", metavar="FILE", help="read the answers from a JSON file instead of asking")
+    quiz.add_argument("--save-spec", metavar="FILE", help="also write the spec built from your answers")
+    _output_flags(quiz)
+
+    health = sub.add_parser(
+        "health",
+        help="read Meta's account webhooks (restrictions, bans, paused or red templates, category moves)",
+    )
+    health.add_argument("path", help="a saved webhook log (JSON or one payload per line), or - for stdin")
+    health.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    health.add_argument("--fail-on", choices=("critical", "high", "medium"), default="critical",
+                        help="exit 1 when an open alert is this bad or worse (default: critical)")
 
     sub.add_parser("rules", help="list every rule and the clause it enforces")
 
@@ -140,6 +174,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "appeal":
         return _appeal(args)
+
+    if args.command == "bench":
+        return _bench(args)
+
+    if args.command == "health":
+        return _health(args)
+
+    if args.command == "quiz":
+        return _quiz(args)
 
     # check or scan
     try:
@@ -321,3 +364,67 @@ def _fix(args: argparse.Namespace) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _bench(args: argparse.Namespace) -> int:
+    from . import bench as bench_mod
+
+    try:
+        if args.path == "-":
+            result = bench_mod.run(sys.stdin.read(), source="stdin",
+                                   extra_text=Path(args.events).read_text(encoding="utf-8-sig") if args.events else None)
+        else:
+            result = bench_mod.load(args.path, args.events)
+    except (bench_mod.BenchError, OSError, UnicodeDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(bench_mod.to_json(result))
+    elif args.markdown:
+        print(bench_mod.to_markdown(result))
+    else:
+        print(bench_mod.to_text(result))
+    if args.min_recall is not None and (result.recall or 0) * 100 < args.min_recall:
+        return 1
+    return 0
+
+
+def _health(args: argparse.Namespace) -> int:
+    from . import health as health_mod
+
+    try:
+        if args.path == "-":
+            result = health_mod.run(sys.stdin.read(), source="stdin")
+        else:
+            result = health_mod.load(args.path)
+    except (health_mod.HealthError, OSError, UnicodeDecodeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(health_mod.to_json(result) if args.json else health_mod.to_text(result))
+    limit = health_mod.SEVERITY_ORDER[args.fail_on]
+    return 1 if any(health_mod.SEVERITY_ORDER[a.severity] <= limit for a in result.active) else 0
+
+
+def _quiz(args: argparse.Namespace) -> int:
+    from . import quiz as quiz_mod
+
+    try:
+        if args.answers:
+            answers = json.loads(Path(args.answers).read_text(encoding="utf-8-sig"))
+        else:
+            if not sys.stdin.isatty():
+                print("error: pass --answers FILE, or run this in a terminal to answer the questions",
+                      file=sys.stderr)
+                return 2
+            answers = quiz_mod.ask(lang="ar" if args.lang == "ar" else "en")
+        spec = quiz_mod.build_spec(answers)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, quiz_mod.QuizError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.save_spec:
+        Path(args.save_spec).write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"spec written to {args.save_spec}", file=sys.stderr)
+    ignore = [part for item in args.ignore for part in item.split(",")]
+    bot = model.Bot.from_dict(spec, source="questionnaire")
+    return _emit(engine.check(bot, ignore=ignore, min_severity=args.min_severity), args)
+

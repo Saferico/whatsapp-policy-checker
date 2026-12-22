@@ -163,6 +163,16 @@ def variable_problems(text: str, *, part: str) -> list[str]:
     return problems
 
 
+# Rule families whose findings Meta's template review rejects for (INVALID_FORMAT, SCAM,
+# ABUSIVE_CONTENT, PROMOTIONAL content in the wrong place, sensitive identifiers, duplicates).
+REVIEW_REJECT_RULES = {
+    "template_variables", "template_limits", "template_category", "template_duplicate",
+    "payment_data", "id_data", "deceptive_copy", "spam_fraud", "impersonation",
+    "offensive_content", "discrimination", "prohibited_vertical", "commerce_prohibited",
+    "political_use", "gambling_permission",
+}
+
+
 def assess(bot: Bot, findings: list) -> list[TemplateAssessment]:
     """Per-template verdict from the findings that point at that template."""
     out: list[TemplateAssessment] = []
@@ -172,7 +182,10 @@ def assess(bot: Bot, findings: list) -> list[TemplateAssessment]:
         mine = [f for f in findings if f.location.startswith(marker)]
         score = 100 - sum(weights.get(f.severity, 0) for f in mine)
         score = max(0, min(100, score))
-        rejecting = [f for f in mine if f.severity in {"critical", "high"}]
+        # Only findings that Meta's template review acts on predict a rejection. Selling in a
+        # utility template is re-filed as marketing and stays approved (Meta's categorization
+        # docs), and a missing opt-out flow is a policy problem, not a review one.
+        rejecting = [f for f in mine if f.severity in {"critical", "high"} and f.rule_id in REVIEW_REJECT_RULES]
         if rejecting:
             verdict = "fail"
         elif mine:

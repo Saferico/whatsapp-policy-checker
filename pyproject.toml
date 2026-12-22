@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wa-policy-check"
-version = "1.1.1"
+version = "1.2.0"
 description = "Check a WhatsApp bot's flows, templates and copy against Meta's WhatsApp Business Messaging Policy"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -62,6 +62,22 @@ python3 -m wapc check /tmp/fixed.json
 
 `wapc fix` rewrites what is safe to rewrite: placeholders, categories, stop lines, opt-out and human-handoff flows, and free-form broadcasts turned into template drafts. It lists what only you can fix, and it never invents an opt-in record or a privacy policy. Re-checking the fixed file shows the score move; what did not move is the list of things a person has to decide.
 
+## Three more commands
+
+**No spec yet:** `python3 -m wapc quiz` asks 14 plain questions (add `--lang ar` for Arabic) and runs the full rule
+set on the answers. `--answers answers.json` skips the questions, `--save-spec spec.json` keeps the spec it built so
+you can edit it and use `wapc check` from then on. The web UI has the same questions at `/quiz`.
+
+**Your account, as Meta sees it:** save what your webhook receives and run `python3 -m wapc health webhooks.jsonl`.
+It lists what is open now, worst first: a restriction and when it ends, a ban, a paused, disabled or red template, a
+category move Meta has announced, a lower messaging limit, an alert such as a lost profile picture. Subscribe the
+webhook to `account_update`, `account_alerts`, `message_template_status_update`, `message_template_quality_update`,
+`template_category_update` and `phone_number_quality_update`. It exits 1 when something critical is open
+(`--fail-on high` to be stricter), so a cron job can mail you.
+
+**How right is the forecast:** `python3 -m wapc bench templates.json` on your own export. See
+[BENCHMARK.md](BENCHMARK.md).
+
 ## FAQ
 
 **Does it talk to Meta?**

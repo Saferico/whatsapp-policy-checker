@@ -1332,6 +1332,8 @@ def rule_template_category(bot: Bot) -> list[Finding]:
         if template.category == "authentication":
             problems = []
             text = template.all_text()
+            if template.body.strip() and not otp:
+                problems.append("does not send a one-time passcode")
             if tpl.URL.search(text) or any(b.type == "url" for b in template.buttons):
                 problems.append("has a URL")
             if tpl.EMOJI.search(text):

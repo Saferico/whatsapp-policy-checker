@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-331%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -60,9 +60,12 @@ Python 3.10 ou superior. Sem `pip install`, sem dependência para baixar, sem et
 | 📥 | **Lê o que você já tem** | Uma descrição do bot em JSON, os templates da Meta como vêm do WhatsApp Manager ou de `GET /<WABA_ID>/message_templates`, um log de webhook da Cloud API, um log de uma linha por envio, ou texto puro. |
 | 🌍 | **Sete idiomas** | Inglês, árabe, francês, espanhol, português, alemão e turco: as regras de texto procuram seus termos nos sete, e o relatório, o PDF e a interface web são traduzidos. `en`, `ar`, `fr`, `es`, `pt`, `de`, `tr`. |
 | ✉️ | **A carta de recurso** | Construída com seus próprios achados, com o artigo citado em cada item e os caminhos de recurso da Meta linkados. |
+| 🎯 | **`wapc bench`: uma precisão que você pode conferir** | Roda a previsão na sua própria exportação de `GET /<WABA_ID>/message_templates` com a decisão da Meta escondida e mostra quantas rejeições da Meta ela previu, os alarmes falsos e o acerto de categoria, por motivo de rejeição. [docs/BENCHMARK.md](docs/BENCHMARK.md) |
+| 🩺 | **`wapc health`: alertas da conta** | Lê os webhooks que a Meta já envia (restrições, alertas, status, qualidade e categoria de modelos, limite de mensagens) e lista o que está aberto agora. Com código de saída para cron. |
+| 📝 | **`wapc quiz`: sem especificação** | 14 perguntas simples, em inglês ou árabe, na CLI ou em `/quiz`. As respostas viram uma especificação e todas as regras são aplicadas. |
 | 📈 | **Um modelo de qualidade** | A partir de um log de tráfego: para onde a conta está indo, a qualidade, o limite e os fatores — rotulado em toda parte como modelo, não como veredito da Meta. |
 | 🖥️ | **Quatro saídas** | Texto para o terminal, JSON, Markdown para comentário de PR, SARIF para o code scanning do GitHub, mais um relatório HTML independente e um PDF. |
-| 🧪 | **293 testes** | Regras, motor, PDF, tráfego, traduções, a interface web e um teste que falha quando o README e o código discordam do número de regras. |
+| 🧪 | **331 testes** | Regras, motor, PDF, tráfego, traduções, a interface web e um teste que falha quando o README e o código discordam do número de regras. |
 
 O catálogo de regras, gerado a partir das regras e com um teste que falha quando uma seção perde a sua: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -72,16 +75,16 @@ Cada número abaixo foi medido nesta árvore, na máquina indicada sob a tabela.
 
 | O quê | Número | Como foi medido |
 | --- | --- | --- |
-| Suíte de testes | **293 testes, 4,6 s** | a própria medição do `python3 -m unittest discover -s tests` |
-| Verificar o bot de exemplo | **70 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tempo de relógio, interpretador frio |
-| Escanear um log de webhook | **57 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| Relatório PDF | **128 ms**, 117.089 bytes | `--pdf`, tempo de relógio; nove páginas com o subconjunto de fonte embutido |
+| Suíte de testes | **331 testes, 10,1 s** | a própria medição do `python3 -m unittest discover -s tests` |
+| Verificar o bot de exemplo | **85 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tempo de relógio, interpretador frio |
+| Escanear um log de webhook | **75 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| Relatório PDF | **138 ms**, 117.073 bytes | `--pdf`, tempo de relógio; nove páginas com o subconjunto de fonte embutido |
 | Regras | **50** — 39 regras de texto e 11 de tráfego | contadas pela suíte a partir de `wapc/rules.py` e `wapc/traffic_rules.py` |
 | Idiomas | **7** | `wapc/i18n.py`; a carta de recurso fala os mesmos sete |
 | Código | **9.625 linhas** de Python em `wapc/`, 2.432 de testes | `wc -l` sobre cada um |
 | Dependências de execução | **0** | a lista `dependencies` do `pyproject.toml` está vazia; não há etapa de `pip install` |
 
-Máquina: uma vCPU Intel Xeon 6975P-C, 2 GB de RAM, Linux 7.3.4, Python 3.10.12.
+Máquina: quatro vCPUs Intel Xeon a 2,10 GHz, 15 GB de RAM, Linux 6.18, Python 3.10.20.
 
 ## Como funciona
 
@@ -93,15 +96,18 @@ flowchart TD
     wapc___init___py["__init__.py"]
     wapc___main___py["__main__.py"]
     wapc_appeal_py["appeal.py"]
+    wapc_bench_py["bench.py"]
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
+    wapc_health_py["health.py"]
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
+    wapc_quiz_py["quiz.py"]
     wapc_report_py["report.py"]
     wapc_risk_py["risk.py"]
     wapc_rules_py["rules.py"]
@@ -119,6 +125,10 @@ flowchart TD
   wapc_appeal_py --> wapc_pdf_py
   wapc_appeal_py --> wapc_policy_py
   wapc_appeal_py --> wapc_report_py
+  wapc_bench_py --> wapc___init___py
+  wapc_bench_py --> wapc_engine_py
+  wapc_bench_py --> wapc_model_py
+  wapc_bench_py --> wapc_templates_py
   wapc_catalogue_py --> wapc___init___py
   wapc_catalogue_py --> wapc_policy_py
   wapc_catalogue_py --> wapc_report_py
@@ -126,11 +136,14 @@ flowchart TD
   wapc_catalogue_py --> wapc_traffic_rules_py
   wapc_cli_py --> wapc___init___py
   wapc_cli_py --> wapc_appeal_py
+  wapc_cli_py --> wapc_bench_py
   wapc_cli_py --> wapc_engine_py
   wapc_cli_py --> wapc_fixer_py
+  wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
+  wapc_cli_py --> wapc_quiz_py
   wapc_cli_py --> wapc_report_py
   wapc_cli_py --> wapc_rules_py
   wapc_cli_py --> wapc_server_py
@@ -167,12 +180,15 @@ flowchart TD
   wapc_rules_py --> wapc_verticals_py
   wapc_server_py --> wapc___init___py
   wapc_server_py --> wapc_appeal_py
+  wapc_server_py --> wapc_bench_py
   wapc_server_py --> wapc_engine_py
   wapc_server_py --> wapc_fixer_py
+  wapc_server_py --> wapc_health_py
   wapc_server_py --> wapc_i18n_py
   wapc_server_py --> wapc_model_py
   wapc_server_py --> wapc_pdf_py
   wapc_server_py --> wapc_policy_py
+  wapc_server_py --> wapc_quiz_py
   wapc_server_py --> wapc_report_py
   wapc_server_py --> wapc_rules_py
   wapc_server_py --> wapc_traffic_py
@@ -194,7 +210,7 @@ Um pacote, só a biblioteca padrão, nenhum serviço para rodar.
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, rules
 ├── model.py        uma forma para a descrição do bot, os templates da Meta, logs e texto
 ├── engine.py       executa as regras e monta o resultado
 ├── rules.py        39 regras de texto e descrição, cada uma com seu artigo e sua correção
@@ -205,6 +221,9 @@ wapc/
 ├── report.py       texto, JSON, Markdown, SARIF e HTML
 ├── pdf.py          o escritor de PDF, com subconjunto de fonte, ligaduras e RTL
 ├── appeal.py       a carta, em sete idiomas
+├── bench.py        a previsão medida contra as decisões da Meta
+├── health.py       alertas de conta e de modelos a partir dos webhooks da Meta
+├── quiz.py         o questionário, convertido em especificação
 ├── i18n.py         os sete idiomas, um dicionário cada
 ├── server.py       a interface web local
 └── catalogue.py    o catálogo de regras, gerado a partir das regras
@@ -240,7 +259,7 @@ Um guia mais longo — início rápido, um exemplo trabalhado, as perguntas freq
 ## Contribuindo
 
 ```bash
-python3 -m unittest discover -s tests -v   # 293 testes, cerca de 5 segundos
+python3 -m unittest discover -s tests -v   # 331 testes, cerca de 10 segundos
 python3 scripts/gen_catalogue.py           # reescreve docs/rule-catalogue.md
 ```
 

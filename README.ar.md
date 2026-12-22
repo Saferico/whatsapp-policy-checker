@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-331%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -60,9 +60,12 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | 📥 | **يقرأ ما لديك** | وصف بوت بصيغة JSON، أو قالب Meta كما يصل من WhatsApp Manager أو `GET /<WABA_ID>/message_templates`، أو سجل webhook من Cloud API، أو سجل سطر لكل إرسال، أو نص عادي. |
 | 🌍 | **سبع لغات** | الإنجليزية والعربية والفرنسية والإسبانية والبرتغالية والألمانية والتركية: قواعد النص تبحث عن مصطلحاتها في السبع، والتقرير والـPDF وواجهة الويب مترجمة. `en`، `ar`، `fr`، `es`، `pt`، `de`، `tr`. |
 | ✉️ | **خطاب الاعتراض** | يُبنى من ملاحظاتك، مع اقتباس البند لكل بند وروابط مسارات الاعتراض. |
+| 🎯 | **`wapc bench`: دقة يمكنك التحقق منها** | يشغّل توقع القوالب على تصديرك من `GET /<WABA_ID>/message_templates` مع إخفاء قرار Meta، ثم يطبع كم رفضًا من رفضات Meta توقعه، والإنذارات الخاطئة، ودقة الفئة، لكل سبب رفض. قوالبك، ورقمك، وتعيد تشغيله متى شئت. [docs/BENCHMARK.md](docs/BENCHMARK.md) |
+| 🩺 | **`wapc health`: تنبيهات الحساب** | يقرأ الـwebhooks التي ترسلها Meta لك أصلًا (تقييد الحساب، التنبيهات، حالة القوالب وجودتها وتغيير فئتها، حد الرسائل) ويعرض المفتوح الآن: تقييد ومتى ينتهي، حظر، قالب موقوف أو أحمر، نقل فئة قادم. برمز خروج يناسب المهام المجدولة. |
+| 📝 | **`wapc quiz`: بدون ملف بوت** | 14 سؤالًا بسيطًا بالعربية أو الإنجليزية، من سطر الأوامر أو من `/quiz` في واجهة الويب. تتحول الإجابات إلى وصف للبوت ويُفحص بكل القواعد، فتقتبس النتيجة البند مثل أي تقرير. |
 | 📈 | **نموذج جودة** | من سجل حركة: إلى أين يتجه الحساب، والجودة، والحد، والأسباب — موسومًا في كل مكان كنموذج، لا كحكم من Meta. |
 | 🖥️ | **أربعة مخرجات** | نص للطرفية، وJSON، وMarkdown لتعليق PR، وSARIF لفحص كود GitHub، مع تقرير HTML مستقل وPDF. |
-| 🧪 | **293 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
+| 🧪 | **331 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
 
 كتالوج القواعد، مولَّد من القواعد مع اختبار يفشل عندما يفقد بندٌ قاعدته: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -72,16 +75,16 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | ما | الرقم | كيف قيس |
 | --- | --- | --- |
-| حزمة الاختبارات | **293 اختبارًا، 4.6 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
-| فحص البوت النموذجي | **70 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
-| فحص سجل webhook | **57 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| تقرير PDF | **128 مللي ثانية**، 117,089 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
+| حزمة الاختبارات | **331 اختبارًا، 10.1 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
+| فحص البوت النموذجي | **85 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
+| فحص سجل webhook | **75 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| تقرير PDF | **138 مللي ثانية**، 117,073 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
 | القواعد | **50** — 39 قاعدة نص و11 قاعدة حركة | تُعدّ من `wapc/rules.py` و`wapc/traffic_rules.py` بواسطة حزمة الاختبارات |
 | اللغات | **7** | `wapc/i18n.py`؛ وخطاب الاعتراض يتحدث السبع نفسها |
-| الكود | **9,625 سطرًا** بايثون في `wapc/`، و2,432 سطرًا من الاختبارات | `wc -l` على كل منها |
+| الكود | **11,145 سطرًا** بايثون في `wapc/`، و2,987 سطرًا من الاختبارات | `wc -l` على كل منها |
 | اعتمادات التشغيل | **0** | قائمة `dependencies` في `pyproject.toml` فارغة؛ ولا خطوة `pip install` |
 
-الجهاز: نواة واحدة على Intel Xeon 6975P-C، ذاكرة 2 جيجابايت، Linux 7.3.4، Python 3.10.12.
+الجهاز: أربع أنوية على Intel Xeon بتردد 2.10 جيجاهرتز، ذاكرة 15 جيجابايت، Linux 6.18، Python 3.10.20.
 
 ## كيف يعمل
 
@@ -93,15 +96,18 @@ flowchart TD
     wapc___init___py["__init__.py"]
     wapc___main___py["__main__.py"]
     wapc_appeal_py["appeal.py"]
+    wapc_bench_py["bench.py"]
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
+    wapc_health_py["health.py"]
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
+    wapc_quiz_py["quiz.py"]
     wapc_report_py["report.py"]
     wapc_risk_py["risk.py"]
     wapc_rules_py["rules.py"]
@@ -119,6 +125,10 @@ flowchart TD
   wapc_appeal_py --> wapc_pdf_py
   wapc_appeal_py --> wapc_policy_py
   wapc_appeal_py --> wapc_report_py
+  wapc_bench_py --> wapc___init___py
+  wapc_bench_py --> wapc_engine_py
+  wapc_bench_py --> wapc_model_py
+  wapc_bench_py --> wapc_templates_py
   wapc_catalogue_py --> wapc___init___py
   wapc_catalogue_py --> wapc_policy_py
   wapc_catalogue_py --> wapc_report_py
@@ -126,11 +136,14 @@ flowchart TD
   wapc_catalogue_py --> wapc_traffic_rules_py
   wapc_cli_py --> wapc___init___py
   wapc_cli_py --> wapc_appeal_py
+  wapc_cli_py --> wapc_bench_py
   wapc_cli_py --> wapc_engine_py
   wapc_cli_py --> wapc_fixer_py
+  wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
+  wapc_cli_py --> wapc_quiz_py
   wapc_cli_py --> wapc_report_py
   wapc_cli_py --> wapc_rules_py
   wapc_cli_py --> wapc_server_py
@@ -167,12 +180,15 @@ flowchart TD
   wapc_rules_py --> wapc_verticals_py
   wapc_server_py --> wapc___init___py
   wapc_server_py --> wapc_appeal_py
+  wapc_server_py --> wapc_bench_py
   wapc_server_py --> wapc_engine_py
   wapc_server_py --> wapc_fixer_py
+  wapc_server_py --> wapc_health_py
   wapc_server_py --> wapc_i18n_py
   wapc_server_py --> wapc_model_py
   wapc_server_py --> wapc_pdf_py
   wapc_server_py --> wapc_policy_py
+  wapc_server_py --> wapc_quiz_py
   wapc_server_py --> wapc_report_py
   wapc_server_py --> wapc_rules_py
   wapc_server_py --> wapc_traffic_py
@@ -194,7 +210,7 @@ flowchart TD
 
 ```
 wapc/
-├── cli.py          check وscan وfix وserve وappeal وrules
+├── cli.py          check وscan وfix وserve وappeal وbench وhealth وquiz وrules
 ├── model.py        شكل واحد لوصف بوت وقالب Meta والسجلات والنص العادي
 ├── engine.py       يشغّل القواعد ويبني النتيجة
 ├── rules.py        39 قاعدة نص ووصف، لكل منها بندها وإصلاحها
@@ -205,6 +221,9 @@ wapc/
 ├── report.py       نص وJSON وMarkdown وSARIF وHTML
 ├── pdf.py          كاتب الـPDF، مع مجموعة خطوط فرعية وتشكيل واتجاه
 ├── appeal.py       الخطاب، بسبع لغات
+├── bench.py        التوقع مقيسًا على قرارات Meta نفسها
+├── health.py       تنبيهات الحساب والقوالب من webhooks Meta
+├── quiz.py         الاستبيان، محوَّلًا إلى وصف بوت
 ├── i18n.py         اللغات السبع، قاموس لكل لغة
 ├── server.py       واجهة الويب المحلية
 └── catalogue.py    كتالوج القواعد، مولَّد من القواعد
@@ -240,7 +259,7 @@ wapc/
 ## المساهمة
 
 ```bash
-python3 -m unittest discover -s tests -v   # 293 اختبارًا، نحو 5 ثوانٍ
+python3 -m unittest discover -s tests -v   # 331 اختبارًا، نحو 10 ثوانٍ
 python3 scripts/gen_catalogue.py           # يعيد كتابة docs/rule-catalogue.md
 ```
 

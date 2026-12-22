@@ -33,6 +33,7 @@ UI_AR = {
     "fail": "هيترفض غالبًا",
     "no_findings": "مفيش ملاحظات",
     "more_findings": "فيه {n} ملاحظة كمان مش مطبوعة هنا، وتقرير JSON وHTML فيهم كلهم.",
+    "quiz_link": "مفيش ملف للبوت؟ جاوب على 14 سؤال وخد نفس التقرير",
     "traffic": "حركة الرسائل",
     "summary_doc": "ملخص من توثيق Meta",
     "disclaimer": (
@@ -338,6 +339,7 @@ UI_FR = {
     "fail": "Sera probablement refusé",
     "no_findings": "Aucune remarque",
     "more_findings": "{n} autres remarques ne sont pas imprimées ici ; les rapports JSON et HTML les listent toutes.",
+    "quiz_link": "Pas de fichier de bot ? Répondez à 14 questions et obtenez le même rapport",
     "summary_doc": "Résumé de la documentation Meta",
     "traffic": "Trafic",
     "disclaimer": (
@@ -385,6 +387,7 @@ UI_ES = {
     "fail": "Probablemente se rechace",
     "no_findings": "Sin hallazgos",
     "more_findings": "Hay {n} hallazgos más que no se imprimen aquí; los informes JSON y HTML los listan todos.",
+    "quiz_link": "¿No tienes el archivo del bot? Responde 14 preguntas y recibe el mismo informe",
     "summary_doc": "Resumen de la documentación de Meta",
     "traffic": "Tráfico",
     "disclaimer": (
@@ -432,6 +435,7 @@ UI_PT = {
     "fail": "Provavelmente será recusado",
     "no_findings": "Sem achados",
     "more_findings": "Há mais {n} achados que não são impressos aqui; os relatórios JSON e HTML listam todos.",
+    "quiz_link": "Não tem o arquivo do bot? Responda a 14 perguntas e receba o mesmo relatório",
     "summary_doc": "Resumo da documentação da Meta",
     "traffic": "Tráfego",
     "disclaimer": (
@@ -625,6 +629,7 @@ UI_DE = {
     "fail": "Wird wahrscheinlich abgelehnt",
     "no_findings": "Keine Befunde",
     "more_findings": "{n} weitere Befunde sind hier nicht gedruckt; die JSON- und HTML-Berichte listen alle auf.",
+    "quiz_link": "Keine Bot-Datei? Beantworten Sie 14 Fragen und erhalten Sie denselben Bericht",
     "summary_doc": "Zusammenfassung der Meta-Dokumentation",
     "traffic": "Traffic",
     "disclaimer": (
@@ -672,6 +677,7 @@ UI_TR = {
     "fail": "Muhtemelen reddedilir",
     "no_findings": "Bulgu yok",
     "more_findings": "Burada basılmayan {n} bulgu daha var; JSON ve HTML raporları hepsini listeler.",
+    "quiz_link": "Bot dosyanız yok mu? 14 soruyu yanıtlayın, aynı raporu alın",
     "summary_doc": "Meta belgelerinin özeti",
     "traffic": "Trafik",
     "disclaimer": (
@@ -822,6 +828,7 @@ UI_EN: dict[str, str] = {
     "fail": 'Likely rejected',
     "no_findings": 'No findings',
     "more_findings": "{n} more findings are not printed here; the JSON and HTML reports list them all.",
+    "quiz_link": "No bot file? Answer 14 questions and get the same report",
     "summary_doc": 'Summary of Meta docs',
     "traffic": 'Traffic read',
     "disclaimer": 'This is a reading of published policy, not a Meta decision. It cannot see your account, your quality rating or your template history. Not affiliated with or endorsed by Meta.',

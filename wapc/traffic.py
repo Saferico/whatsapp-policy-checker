@@ -718,6 +718,13 @@ def loads(text: str, source: str = "") -> Traffic:
                     events.append(_event_from_send_record(item))
 
     if not events:
+        if any(f'"{name}"' in stripped for name in (
+                "account_update", "account_alerts", "message_template_status_update",
+                "message_template_quality_update", "template_category_update", "phone_number_quality_update")):
+            raise TrafficError(
+                "the log parsed, but it holds account and template events, not messages. "
+                "Read it with `wapc health`."
+            )
         raise TrafficError("the log parsed, but it contains no messages")
     return Traffic(events=events, source=source)
 

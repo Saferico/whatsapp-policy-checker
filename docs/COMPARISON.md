@@ -34,12 +34,15 @@ accuracy are the vendors' own and were not verified.
 | Opt-in, opt-out, 24-hour window, escalation | Per flow, and from real logs | No | Opt-in wording only | No | As questions |
 | Clause quoted per finding | Yes | No | No | No | No |
 | Fixed copy | Free, rule-based | AI, paid | In the gated report | No | No |
-| Claimed accuracy | None claimed | "~85%" on a 1,200-template benchmark | "roughly 92% of preventable rejections" | None stated | None stated |
+| Claimed accuracy | None claimed for everyone: `wapc bench` measures it on your own export, with Meta's decision hidden | "~85%" on a 1,200-template benchmark | "roughly 92% of preventable rejections" | None stated | None stated |
+| Account alerts (restriction, ban, paused or red template, category move) | Yes, `wapc health` from your webhook log | Not on its page | Not on its page | Not on its page | No |
+| For owners with no spec | `wapc quiz` and `/quiz`: 14 questions, then the full report with clauses | No | Paste one template | No | Yes, 7 questions, a risk level |
 | Runs offline, nothing uploaded | Yes | No | No | No | No |
 
-Where they are ahead: the two template checkers publish an accuracy figure measured against real Meta decisions,
-and Apify uses an AI model for borderline copy. This checker has no such benchmark yet, and its copy rules are
-keyword and structure rules.
+Where they are ahead: the two template checkers publish one accuracy figure, and Apify uses an AI model for
+borderline copy. This checker's copy rules are keyword and structure rules. Its answer to the accuracy figures is
+`wapc bench` ([BENCHMARK.md](BENCHMARK.md)): instead of one number from a benchmark nobody can see, you measure
+agreement with Meta's decisions on your own templates, and the misses tell you which rule is missing.
 
 ## Where whatsapp-policy-checker is worse
 
@@ -49,8 +52,9 @@ keyword and structure rules.
   data; we never read them. A finding here is about text and structure, not about your standing.
 - **It is not affiliated with Meta.** No endorsement, no privileged information, no early sight of policy changes.
   When the policy changes, this tool is out of date until someone updates the rules.
-- **No accuracy benchmark.** Two paid or gated checkers above publish an agreement rate with Meta's decisions.
-  This tool does not, so a pass here is a reading of the rules, not a measured prediction.
+- **No published accuracy figure.** There is no public set of Meta's review decisions to measure on, and we will
+  not print a figure from templates we wrote ourselves. `wapc bench` gives you the figure for your own templates;
+  until you run it, a pass here is a reading of the rules, not a measured prediction.
 - **Messaging-platform suites** (BSP dashboards, template libraries sold with messaging platforms) are not in the
   tables unless their pages could be read and checked.
 - **One reading of the policy.** Where the published text is ambiguous, we pick a reading and say so in the finding;

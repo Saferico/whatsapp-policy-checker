@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-331%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -60,9 +60,12 @@ Python 3.10 o superior. No hay `pip install`, ni dependencia que descargar, ni p
 | 📥 | **Lee lo que ya tienes** | Una descripción del bot en JSON, las plantillas de Meta tal como llegan de WhatsApp Manager o de `GET /<WABA_ID>/message_templates`, un log de webhook de la Cloud API, un log de una línea por envío, o texto plano. |
 | 🌍 | **Siete idiomas** | Inglés, árabe, francés, español, portugués, alemán y turco: las reglas de texto buscan sus términos en los siete, y el informe, el PDF y la interfaz web están traducidos. `en`, `ar`, `fr`, `es`, `pt`, `de`, `tr`. |
 | ✉️ | **La carta de apelación** | Construida con tus propios hallazgos, con el artículo citado en cada punto y las vías de apelación de Meta enlazadas. |
+| 🎯 | **`wapc bench`: una precisión que puedes comprobar** | Ejecuta la previsión sobre tu propia exportación de `GET /<WABA_ID>/message_templates` con la decisión de Meta oculta, e imprime cuántos rechazos de Meta anticipó, las falsas alarmas y el acierto de categoría, por motivo de rechazo. [docs/BENCHMARK.md](docs/BENCHMARK.md) |
+| 🩺 | **`wapc health`: alertas de la cuenta** | Lee los webhooks que Meta ya te envía (restricciones, alertas, estado, calidad y categoría de plantillas, límite de mensajes) y lista lo que está abierto ahora. Con código de salida para cron. |
+| 📝 | **`wapc quiz`: sin especificación** | 14 preguntas sencillas, en inglés o árabe, en la CLI o en `/quiz`. Las respuestas se convierten en una especificación y se aplican todas las reglas. |
 | 📈 | **Un modelo de calidad** | Desde un log de tráfico: hacia dónde va la cuenta, la calidad, el límite y los factores — etiquetado en todas partes como modelo, no como veredicto de Meta. |
 | 🖥️ | **Cuatro salidas** | Texto para la terminal, JSON, Markdown para un comentario de PR, SARIF para el escaneo de código de GitHub, más un informe HTML independiente y un PDF. |
-| 🧪 | **293 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
+| 🧪 | **331 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
 
 El catálogo de reglas, generado desde las reglas y con una prueba que falla cuando una sección pierde la suya: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -72,16 +75,16 @@ Cada cifra de abajo se midió sobre este árbol, en la máquina indicada bajo la
 
 | Qué | Cifra | Cómo se midió |
 | --- | --- | --- |
-| Suite de pruebas | **293 pruebas, 4,6 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
-| Comprobar el bot de ejemplo | **70 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
-| Escanear un log de webhook | **57 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| Informe PDF | **128 ms**, 117.089 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
+| Suite de pruebas | **331 pruebas, 10,1 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
+| Comprobar el bot de ejemplo | **85 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
+| Escanear un log de webhook | **75 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| Informe PDF | **138 ms**, 117.073 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
 | Reglas | **50** — 39 reglas de texto y 11 de tráfico | contadas por la suite desde `wapc/rules.py` y `wapc/traffic_rules.py` |
 | Idiomas | **7** | `wapc/i18n.py`; la carta de apelación habla los mismos siete |
 | Código | **9.625 líneas** de Python en `wapc/`, 2.432 de pruebas | `wc -l` sobre cada uno |
 | Dependencias de ejecución | **0** | la lista `dependencies` de `pyproject.toml` está vacía; no hay paso de `pip install` |
 
-Máquina: una vCPU Intel Xeon 6975P-C, 2 GB de RAM, Linux 7.3.4, Python 3.10.12.
+Máquina: cuatro vCPU Intel Xeon a 2,10 GHz, 15 GB de RAM, Linux 6.18, Python 3.10.20.
 
 ## Cómo funciona
 
@@ -93,15 +96,18 @@ flowchart TD
     wapc___init___py["__init__.py"]
     wapc___main___py["__main__.py"]
     wapc_appeal_py["appeal.py"]
+    wapc_bench_py["bench.py"]
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
+    wapc_health_py["health.py"]
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
+    wapc_quiz_py["quiz.py"]
     wapc_report_py["report.py"]
     wapc_risk_py["risk.py"]
     wapc_rules_py["rules.py"]
@@ -119,6 +125,10 @@ flowchart TD
   wapc_appeal_py --> wapc_pdf_py
   wapc_appeal_py --> wapc_policy_py
   wapc_appeal_py --> wapc_report_py
+  wapc_bench_py --> wapc___init___py
+  wapc_bench_py --> wapc_engine_py
+  wapc_bench_py --> wapc_model_py
+  wapc_bench_py --> wapc_templates_py
   wapc_catalogue_py --> wapc___init___py
   wapc_catalogue_py --> wapc_policy_py
   wapc_catalogue_py --> wapc_report_py
@@ -126,11 +136,14 @@ flowchart TD
   wapc_catalogue_py --> wapc_traffic_rules_py
   wapc_cli_py --> wapc___init___py
   wapc_cli_py --> wapc_appeal_py
+  wapc_cli_py --> wapc_bench_py
   wapc_cli_py --> wapc_engine_py
   wapc_cli_py --> wapc_fixer_py
+  wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
+  wapc_cli_py --> wapc_quiz_py
   wapc_cli_py --> wapc_report_py
   wapc_cli_py --> wapc_rules_py
   wapc_cli_py --> wapc_server_py
@@ -167,12 +180,15 @@ flowchart TD
   wapc_rules_py --> wapc_verticals_py
   wapc_server_py --> wapc___init___py
   wapc_server_py --> wapc_appeal_py
+  wapc_server_py --> wapc_bench_py
   wapc_server_py --> wapc_engine_py
   wapc_server_py --> wapc_fixer_py
+  wapc_server_py --> wapc_health_py
   wapc_server_py --> wapc_i18n_py
   wapc_server_py --> wapc_model_py
   wapc_server_py --> wapc_pdf_py
   wapc_server_py --> wapc_policy_py
+  wapc_server_py --> wapc_quiz_py
   wapc_server_py --> wapc_report_py
   wapc_server_py --> wapc_rules_py
   wapc_server_py --> wapc_traffic_py
@@ -194,7 +210,7 @@ Un paquete, solo la biblioteca estándar, ningún servicio que ejecutar.
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, rules
 ├── model.py        una forma para la descripción del bot, las plantillas de Meta, logs y texto
 ├── engine.py       ejecuta las reglas y construye el resultado
 ├── rules.py        39 reglas de texto y descripción, cada una con su artículo y su corrección
@@ -205,6 +221,9 @@ wapc/
 ├── report.py       texto, JSON, Markdown, SARIF y HTML
 ├── pdf.py          el escritor de PDF, con subconjunto de fuente, ligaduras y RTL
 ├── appeal.py       la carta, en siete idiomas
+├── bench.py        la previsión medida contra las decisiones de Meta
+├── health.py       alertas de cuenta y plantillas desde los webhooks de Meta
+├── quiz.py         el cuestionario, convertido en especificación
 ├── i18n.py         los siete idiomas, un diccionario cada uno
 ├── server.py       la interfaz web local
 └── catalogue.py    el catálogo de reglas, generado desde las reglas
@@ -240,7 +259,7 @@ Una guía más larga — inicio rápido, un ejemplo trabajado, las preguntas fre
 ## Contribuir
 
 ```bash
-python3 -m unittest discover -s tests -v   # 293 pruebas, unos 5 segundos
+python3 -m unittest discover -s tests -v   # 331 pruebas, unos 10 segundos
 python3 scripts/gen_catalogue.py           # reescribe docs/rule-catalogue.md
 ```
 

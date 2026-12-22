@@ -3,7 +3,28 @@
 
 Every version below is on `main`, with the tests that cover it.
 
-**Version note (22 December 2026):** `pyproject.toml` declares `1.1.1`, which covers the 1.1 and 1.1.1 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+**Version note (22 December 2026):** `pyproject.toml` declares `1.2.0`, which covers the 1.1, 1.1.1 and 1.2.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+
+## 1.2.0
+
+- `wapc bench`: measures the template forecast against Meta's own decisions on your own export from
+  `GET /<WABA_ID>/message_templates`, with the decision hidden from the forecast. Prints recall, precision,
+  accuracy, balanced accuracy, category hit rate, a table by Meta's rejection reason, and the misses to read first.
+  Reads `message_template_status_update` and `template_category_update` webhooks with `--events`, gates CI with
+  `--min-recall`, and is on the server as `POST /api/bench`. Guide: `docs/BENCHMARK.md`.
+- `wapc health`: reads the account webhooks Meta already sends (`account_update`, `account_alerts`,
+  `account_review_update`, template status, quality and category updates, `phone_number_quality_update`) and lists
+  what is open now: restrictions with their end date, bans and reinstatements, violations, paused, disabled or red
+  templates, announced category moves, a lower messaging limit, and Meta's alerts. Exits 1 on an open critical
+  alert for cron. `POST /api/health` takes the log as is.
+- `wapc quiz` and `/quiz` in the web UI: 14 plain questions in English or Arabic for an owner with no spec. The
+  answers become a spec and the full rule set runs on it; `--save-spec` keeps the spec. `GET/POST /api/quiz`.
+- Forecast recalibrated to Meta's behaviour: a utility template that sells is forecast as `warn` with a likely move
+  to marketing, not as a rejection, because Meta re-files such templates and keeps them approved. Only findings
+  that Meta's review acts on predict `fail`.
+- Authentication templates that do not send a one-time passcode are flagged.
+- Scam copy: held-parcel and customs-fee messages and account-lock threats, in English and Arabic.
+- `wapc scan` on a log that holds only account events says to use `wapc health`.
 
 ## 1.1.1
 

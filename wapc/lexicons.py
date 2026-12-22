@@ -148,9 +148,15 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
     "fraud": {
         "en": ("you have won", "you won", "claim your prize", "guaranteed return", "guaranteed profit",
                "double your money", "risk free investment", "send your bank details", "send your card",
-               "verify your account", "confirm your password", "free money", "no risk"),
+               "verify your account", "confirm your password", "free money", "no risk",
+               # delivery and account-lock scams, the commonest texts reported as phishing
+               "your parcel is held", "your package is on hold", "redelivery fee", "pay the customs fee",
+               "release your parcel", "your account will be suspended", "unusual activity on your account",
+               "unlock your account"),
         "ar": ("ربحت", "كسبت جائزة", "استلم جائزتك", "أرباح مضمونة", "استثمار مضمون", "ضاعف فلوسك",
-               "بدون مخاطرة", "ابعت بياناتك البنكية", "رقم كارتك", "أكد حسابك", "فلوس مجانية"),
+               "بدون مخاطرة", "ابعت بياناتك البنكية", "رقم كارتك", "أكد حسابك", "فلوس مجانية",
+               "شحنتك محجوزة", "شحنتك متوقفة", "رسوم إعادة التوصيل", "ادفع الرسوم الجمركية",
+               "سيتم إيقاف حسابك", "حسابك هيتقفل", "نشاط غير معتاد على حسابك"),
         "fr": ("vous avez gagné", "réclamez votre prix", "rendement garanti", "doublez votre argent",
                "investissement sans risque", "envoyez vos coordonnées bancaires", "confirmez votre compte"),
         "es": ("has ganado", "reclama tu premio", "rendimiento garantizado", "duplica tu dinero",

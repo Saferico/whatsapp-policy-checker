@@ -11,6 +11,11 @@ Endpoints:
   POST /check       form or JSON {"spec": "..."} -> HTML report
   POST /api/check   JSON spec, or {"spec": "..."} -> JSON result
   POST /api/fix     JSON spec -> {"changes", "manual", "score_before", "score_after", "spec"}
+  POST /api/bench   {"export": <template export>, "events": <webhook log, optional>}
+                    -> how often the forecast matched Meta's own decisions
+  POST /api/health  a webhook log -> open restrictions, bans, paused or red templates
+  GET  /quiz        the questionnaire, for owners with no spec (POST /quiz -> report page)
+  GET  /api/quiz    the questions; POST {"answers": {...}} -> JSON result and the spec built
   GET  /api/rules   every rule and its clause
   GET  /health      "ok"
 """
@@ -130,6 +135,77 @@ def form_page(message: str = "", spec: str | None = None, lang: str = "en") -> s
   <p>{html.escape(report.TALKIXA_LINE)} <a href="{report.TALKIXA_URL}" target="_blank" rel="noopener">talkixa.com</a></p>
 </footer>
 </div></body></html>"""
+
+
+QUIZ_TEXT = {
+    "en": {"h1": "No spec yet? Answer these questions",
+           "sub": "Each answer becomes part of a bot spec, and the full rule set runs on it, so every finding "
+                  "quotes the clause and says what to change. Nothing is stored.",
+           "if": "Only if you answered yes to the question about messaging people first.",
+           "button": "Show my report", "spec": "See the spec built from your answers"},
+    "ar": {"h1": "مش عندك ملف للبوت؟ جاوب على الأسئلة دي",
+           "sub": "كل إجابة بتتحول لجزء من وصف البوت، وبتتفحص بكل القواعد، فكل ملاحظة بتقتبس البند وبتقول تغيّر إيه. "
+                  "مفيش حاجة بتتحفظ.",
+           "if": "بس لو جاوبت بنعم على سؤال إنك بتراسل الناس الأول.",
+           "button": "اعرض التقرير", "spec": "شوف وصف البوت اللي اتعمل من إجاباتك"},
+}
+
+
+def quiz_page(lang: str = "en", message: str = "") -> str:
+    from . import quiz as quiz_mod
+
+    qlang = "ar" if lang == "ar" else "en"
+    words = QUIZ_TEXT[qlang]
+    parts = []
+    for question in quiz_mod.QUESTIONS:
+        name = html.escape(question.id)
+        label = html.escape(question.prompt(qlang))
+        note = f'<div class="hint">{html.escape(words["if"])}</div>' if question.ask_if else ""
+        if question.options:
+            choices = "".join(
+                f'<label style="display:block;margin:4px 0"><input type="radio" name="{name}" '
+                f'value="{html.escape(key)}"> {html.escape(question.option_label(key, qlang))}</label>'
+                for key, _ in question.options
+            )
+            field_html = choices
+        elif question.kind == "number":
+            field_html = f'<input type="number" min="1" name="{name}" style="padding:8px;width:12em">'
+        elif question.id == "sample":
+            field_html = f'<textarea name="{name}" style="min-height:90px" dir="auto"></textarea>'
+        else:
+            field_html = f'<input type="text" name="{name}" maxlength="300" dir="auto" style="padding:8px;width:100%">'
+        parts.append(f'<fieldset class="card" style="border:1px solid #e4e7ec;border-radius:10px;padding:12px 14px;'
+                     f'margin:0 0 12px"><legend style="font-weight:600">{label}</legend>{note}{field_html}</fieldset>')
+    banner = f'<div class="err">{html.escape(message)}</div>' if message else ""
+    direction = ' dir="rtl"' if qlang == "ar" else ""
+    return f"""<!doctype html>
+<html lang="{qlang}"{direction}><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wa-policy-check: questionnaire</title><style>{FORM_CSS}</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand"><a href="/?lang={html.escape(lang)}" style="color:inherit;text-decoration:none">wa-policy-check</a></div></header>
+<h1>{html.escape(words["h1"])}</h1>
+<p class="sub">{html.escape(words["sub"])}</p>
+{banner}
+<form method="post" action="/quiz">
+<input type="hidden" name="lang" value="{html.escape(lang)}">
+{''.join(parts)}
+<div class="row"><button type="submit">{html.escape(words["button"])}</button></div>
+</form>
+</div></body></html>"""
+
+
+def quiz_report(answers: dict, lang: str = "en") -> str:
+    from . import quiz as quiz_mod
+
+    spec = quiz_mod.build_spec(answers)
+    bot = model.Bot.from_dict(spec, source="questionnaire")
+    page = report.to_html(engine.check(bot), lang=lang)
+    words = QUIZ_TEXT["ar" if lang == "ar" else "en"]
+    block = (f'<details style="max-width:1040px;margin:20px auto;padding:0 22px"><summary>{html.escape(words["spec"])}'
+             f'</summary><pre dir="ltr" style="white-space:pre-wrap">'
+             f'{html.escape(json.dumps(spec, ensure_ascii=False, indent=2))}</pre></details>')
+    return page.replace("</body>", block + "</body>", 1) if "</body>" in page else page + block
 
 
 def _lang(value: str) -> str:
@@ -267,6 +343,12 @@ class Handler(BaseHTTPRequestHandler):
         lang = _lang(parse_qs(url.query).get("lang", ["en"])[0])
         if url.path in {"/", "/index.html"}:
             self._send(200, webui.page(lang, _sample_text()))
+        elif url.path == "/quiz":
+            self._send(200, quiz_page(lang))
+        elif url.path == "/api/quiz":
+            from . import quiz as quiz_mod
+
+            self._json(200, {"questions": quiz_mod.questions_payload("ar" if lang == "ar" else "en")})
         elif url.path == "/sample.json":
             self._send(200, _sample_text(), content_type="application/json; charset=utf-8")
         elif url.path == "/api/rules":
@@ -292,7 +374,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self) -> None:
         path = urlsplit(self.path).path
-        if path not in {"/check", "/api/check", "/api/fix", "/api/pdf", "/api/appeal"}:
+        if path not in {"/check", "/api/check", "/api/fix", "/api/pdf", "/api/appeal", "/api/bench", "/api/health", "/quiz", "/api/quiz"}:
             self._send(404, "not found", content_type="text/plain; charset=utf-8")
             return
         raw = self._read_body()
@@ -300,6 +382,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         content_type = (self.headers.get("Content-Type") or "").lower()
         api = path.startswith("/api/")
+
+        if path == "/quiz":
+            from . import quiz as quiz_mod
+
+            form = parse_qs(raw, max_num_fields=40)
+            answers = {key: values[0] for key, values in form.items() if key != "lang" and values}
+            lang = _lang(form.get("lang", ["en"])[0])
+            try:
+                self._send(200, quiz_report(answers, lang))
+            except quiz_mod.QuizError as exc:
+                self._send(400, quiz_page(lang, message=str(exc)))
+            return
 
         if api:
             self._api(path, raw)
@@ -346,6 +440,18 @@ class Handler(BaseHTTPRequestHandler):
         return self.rfile.read(length).decode("utf-8", "replace")
 
     def _api(self, path: str, raw: str) -> None:
+        if path == "/api/health":
+            # The log may be posted as is (JSON, a list, or one payload per line) or as {"log": ...}.
+            try:
+                wrapped = json.loads(raw)
+            except json.JSONDecodeError:
+                wrapped = None
+            if isinstance(wrapped, dict) and "log" in wrapped:
+                log = wrapped["log"]
+                self._health_api(log if isinstance(log, str) else json.dumps(log))
+            else:
+                self._health_api(raw)
+            return
         try:
             payload = json.loads(raw) if raw.strip() else None
         except json.JSONDecodeError as exc:
@@ -356,6 +462,22 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path in {"/api/pdf", "/api/appeal"}:
             self._document(path, payload)
+            return
+        if path == "/api/bench":
+            self._bench(payload)
+            return
+        if path == "/api/quiz":
+            from . import quiz as quiz_mod
+
+            answers = payload.get("answers", payload) if isinstance(payload, dict) else payload
+            try:
+                spec = quiz_mod.build_spec(answers)
+            except quiz_mod.QuizError as exc:
+                self._json(400, {"error": str(exc)})
+                return
+            result = engine.check(model.Bot.from_dict(spec, source="questionnaire")).to_dict()
+            result["spec"] = spec
+            self._json(200, _localised(result, payload))
             return
         # {"spec": "<text or JSON string>"} or the spec itself
         wrapped = isinstance(payload, dict) and set(payload) <= {"spec", "lang", "ignore"} and "spec" in payload
@@ -441,6 +563,35 @@ class Handler(BaseHTTPRequestHandler):
             return
         letter = appeal_mod.build(result, details, lang=lang)
         self._send(200, letter, content_type="text/markdown; charset=utf-8")
+
+    def _health_api(self, text: str) -> None:
+        from . import health as health_mod
+
+        try:
+            result = health_mod.run(text, source="api")
+        except health_mod.HealthError as exc:
+            self._json(400, {"error": str(exc)})
+            return
+        self._json(200, result.to_dict())
+
+    def _bench(self, payload: object) -> None:
+        """Score the template forecast against the decisions in a posted export."""
+        from . import bench as bench_mod
+
+        events = None
+        export = payload
+        if isinstance(payload, dict) and "export" in payload:
+            export = payload["export"]
+            events = payload.get("events")
+        def as_text(value: object) -> str:
+            return value if isinstance(value, str) else json.dumps(value)
+        try:
+            result = bench_mod.run(as_text(export), source="api",
+                                   extra_text=as_text(events) if events is not None else None)
+        except bench_mod.BenchError as exc:
+            self._json(400, {"error": str(exc)})
+            return
+        self._json(200, result.to_dict())
 
     def _json(self, status: int, data: object) -> None:
         self._send(status, json.dumps(data, ensure_ascii=False, indent=2),

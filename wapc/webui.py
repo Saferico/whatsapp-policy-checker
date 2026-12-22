@@ -304,6 +304,7 @@ def page(lang: str, sample: str) -> str:
 
   <h1>{i18n.ui('title', lang, 'WhatsApp policy check')}</h1>
   <p class="sub">{i18n.ui('disclaimer', lang)}</p>
+  <p class="sub"><a href="/quiz?lang={lang}">{i18n.ui('quiz_link', lang)} &rarr;</a></p>
 
   <div class="card">
     <div class="label">{i18n.ui('paste', lang)}</div>
