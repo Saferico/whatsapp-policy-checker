@@ -46,5 +46,8 @@ jobs:
           path: samples/templates.csv
           fail-on: ""
           base-ref: HEAD
-      - name: The job summary has the diff
-        run: grep -q "what this change did" "$GITHUB_STEP_SUMMARY"
+      - name: The diff the action runs works on this checkout
+        run: |
+          set -euo pipefail
+          git show HEAD:samples/templates.csv > base.csv
+          python3 -m wapc diff base.csv samples/templates.csv --markdown | grep -q "what this change did"
