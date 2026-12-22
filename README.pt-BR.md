@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -62,7 +62,7 @@ Python 3.10 ou superior. Sem `pip install`, sem dependência para baixar, sem et
 | ✉️ | **A carta de recurso** | Construída com seus próprios achados, com o artigo citado em cada item e os caminhos de recurso da Meta linkados. |
 | 📈 | **Um modelo de qualidade** | A partir de um log de tráfego: para onde a conta está indo, a qualidade, o limite e os fatores — rotulado em toda parte como modelo, não como veredito da Meta. |
 | 🖥️ | **Quatro saídas** | Texto para o terminal, JSON, Markdown para comentário de PR, SARIF para o code scanning do GitHub, mais um relatório HTML independente e um PDF. |
-| 🧪 | **282 testes** | Regras, motor, PDF, tráfego, traduções, a interface web e um teste que falha quando o README e o código discordam do número de regras. |
+| 🧪 | **293 testes** | Regras, motor, PDF, tráfego, traduções, a interface web e um teste que falha quando o README e o código discordam do número de regras. |
 
 O catálogo de regras, gerado a partir das regras e com um teste que falha quando uma seção perde a sua: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -72,7 +72,7 @@ Cada número abaixo foi medido nesta árvore, na máquina indicada sob a tabela.
 
 | O quê | Número | Como foi medido |
 | --- | --- | --- |
-| Suíte de testes | **282 testes, 4,6 s** | a própria medição do `python3 -m unittest discover -s tests` |
+| Suíte de testes | **293 testes, 4,6 s** | a própria medição do `python3 -m unittest discover -s tests` |
 | Verificar o bot de exemplo | **70 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tempo de relógio, interpretador frio |
 | Escanear um log de webhook | **57 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
 | Relatório PDF | **128 ms**, 117.089 bytes | `--pdf`, tempo de relógio; nove páginas com o subconjunto de fonte embutido |
@@ -240,7 +240,7 @@ Um guia mais longo — início rápido, um exemplo trabalhado, as perguntas freq
 ## Contribuindo
 
 ```bash
-python3 -m unittest discover -s tests -v   # 282 testes, cerca de 5 segundos
+python3 -m unittest discover -s tests -v   # 293 testes, cerca de 5 segundos
 python3 scripts/gen_catalogue.py           # reescreve docs/rule-catalogue.md
 ```
 

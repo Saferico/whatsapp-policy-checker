@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -40,7 +40,7 @@ Python 3.10 or newer. There is no `pip install`, no dependency to download and n
 
 | Screenshot | What it shows |
 | --- | --- |
-| <img src="docs/screenshot-wizard.png" width="420" alt="The web UI with the sample bot loaded"> | **The web UI.** Paste a spec, upload a file or load the sample; nothing leaves the browser. `python3 -m wapc serve`, or add `?demo=1` to see it work immediately. |
+| <img src="docs/screenshot-wizard.png" width="420" alt="The web UI with the sample bot loaded"> | **The web UI.** Paste a spec, upload a file or load the sample; it goes only to the checker you are running, which stores nothing. `python3 -m wapc serve`, or add `?demo=1` to see it work immediately. |
 | <img src="docs/screenshot-report.png" width="420" alt="The report: score, severity counts, and findings with the clause and the fix"> | **The report.** A 0-100 score and a grade, the findings by severity, and for each one: where it is, the offending line, the clause quoted word for word with a link, and the fix. This is the sample bot: 20 findings, 9 of them critical. |
 | <img src="docs/screenshot-finding.png" width="420" alt="One finding in detail"> | **One finding, in full.** Severity, the flow it came from, the exact message copy (Arabic included), the policy text, the link to the section, and a fix written as instructions you can act on. |
 | <img src="docs/screenshot-wizard-ar.png" width="420" alt="The same report in Arabic, right to left"> | **Arabic, right to left.** The whole interface, the findings and the fixes in Arabic; the quoted clause stays in its official English wording, because that is the text you have to answer to. |
@@ -64,7 +64,7 @@ Full size: [the web UI](docs/screenshot-wizard.png) · [the report](docs/screens
 | ✉️ | **The appeal letter** | Built from your own findings, with the clause quoted for each item and Meta's appeal routes linked. |
 | 📈 | **A quality model** | From a traffic log: which way the account is moving, quality, limit and drivers — labelled everywhere as a model, not a Meta verdict. |
 | 🖥️ | **Four outputs** | Text for a terminal, JSON, Markdown for a PR comment, SARIF for GitHub code scanning, plus a standalone HTML report and a PDF. |
-| 🧪 | **282 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
+| 🧪 | **293 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
 
 The rule catalogue, generated from the rules with a test that fails when a section loses one: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -74,7 +74,7 @@ Every number below was measured on this tree, on the machine named under the tab
 
 | What | Number | How it was measured |
 | --- | --- | --- |
-| Test suite | **282 tests, 4.6 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
+| Test suite | **293 tests, 7.5 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
 | Check the sample bot | **70 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
 | Scan a webhook log | **57 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
 | PDF report | **128 ms**, 117,089 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
@@ -242,7 +242,7 @@ A longer guide — quickstart, a worked example, the FAQ and troubleshooting —
 ## Contributing
 
 ```bash
-python3 -m unittest discover -s tests -v   # 282 tests, about 5 seconds
+python3 -m unittest discover -s tests -v   # 293 tests, about 8 seconds
 python3 scripts/gen_catalogue.py           # rewrites docs/rule-catalogue.md
 ```
 

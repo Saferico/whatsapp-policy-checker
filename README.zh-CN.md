@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -62,7 +62,7 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | ✉️ | **申诉信** | 由你自己的问题构成，每一项都引用条款，并链接 Meta 的申诉渠道。 |
 | 📈 | **质量模型** | 从流量日志看账号在往哪个方向走：质量、限额和驱动因素 —— 处处标明是模型，不是 Meta 的裁决。 |
 | 🖥️ | **四种输出** | 终端文本、JSON、用于 PR 评论的 Markdown、用于 GitHub 代码扫描的 SARIF，外加独立的 HTML 报告和 PDF。 |
-| 🧪 | **282 个测试** | 规则、引擎、PDF、流量、翻译、Web 界面，以及一个在 README 与代码的规则数不一致时失败的测试。 |
+| 🧪 | **293 个测试** | 规则、引擎、PDF、流量、翻译、Web 界面，以及一个在 README 与代码的规则数不一致时失败的测试。 |
 
 规则目录由规则生成，并有一个在该章节失去规则时失败的测试：[docs/rule-catalogue.md](docs/rule-catalogue.md)。
 
@@ -72,7 +72,7 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | 项目 | 数字 | 测量方法 |
 | --- | --- | --- |
-| 测试套件 | **282 个测试，4.6 秒** | `python3 -m unittest discover -s tests` 自己的计时 |
+| 测试套件 | **293 个测试，4.6 秒** | `python3 -m unittest discover -s tests` 自己的计时 |
 | 检查示例机器人 | **70 毫秒**（5 次中位数） | `python3 -m wapc check samples/nile-home-bot.json`，墙钟时间，冷解释器 |
 | 扫描 webhook 日志 | **57 毫秒**（5 次中位数） | `python3 -m wapc scan samples/webhook-log.jsonl` |
 | PDF 报告 | **128 毫秒**，117,089 字节 | `--pdf`，墙钟时间；九页，含内嵌字体子集 |
@@ -240,7 +240,7 @@ wapc/
 ## 贡献
 
 ```bash
-python3 -m unittest discover -s tests -v   # 282 个测试，约 5 秒
+python3 -m unittest discover -s tests -v   # 293 个测试，约 5 秒
 python3 scripts/gen_catalogue.py           # 重写 docs/rule-catalogue.md
 ```
 

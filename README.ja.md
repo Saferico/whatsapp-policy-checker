@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -62,7 +62,7 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 | ✉️ | **異議申し立ての手紙** | あなたの指摘から組み立て、各項目に条項を引用し、Meta の申し立て窓口をリンクします。 |
 | 📈 | **品質モデル** | トラフィックログから：アカウントがどちらへ動いているか、品質、上限、要因。どこでもモデルと明記し、Meta の判定とは書きません。 |
 | 🖥️ | **4 つの出力** | ターミナル用テキスト、JSON、PR コメント用 Markdown、GitHub コードスキャン用 SARIF、さらに単体の HTML レポートと PDF。 |
-| 🧪 | **282 のテスト** | ルール、エンジン、PDF、トラフィック、翻訳、Web UI、そして README とコードでルール数が食い違うと失敗するテスト。 |
+| 🧪 | **293 のテスト** | ルール、エンジン、PDF、トラフィック、翻訳、Web UI、そして README とコードでルール数が食い違うと失敗するテスト。 |
 
 ルールのカタログはルールから生成し、ある節がルールを失うと失敗するテストがあります：[docs/rule-catalogue.md](docs/rule-catalogue.md)。
 
@@ -72,7 +72,7 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 
 | 項目 | 数値 | 測り方 |
 | --- | --- | --- |
-| テストスイート | **282 テスト、4.6 秒** | `python3 -m unittest discover -s tests` 自身の計測 |
+| テストスイート | **293 テスト、4.6 秒** | `python3 -m unittest discover -s tests` 自身の計測 |
 | サンプルボットのチェック | **70 ms**（5 回の中央値） | `python3 -m wapc check samples/nile-home-bot.json`、実時間、冷えたインタプリタ |
 | webhook ログのスキャン | **57 ms**（5 回の中央値） | `python3 -m wapc scan samples/webhook-log.jsonl` |
 | PDF レポート | **128 ms**、117,089 バイト | `--pdf`、実時間。埋め込みフォントのサブセットを含む 9 ページ |
@@ -240,7 +240,7 @@ wapc/
 ## コントリビュート
 
 ```bash
-python3 -m unittest discover -s tests -v   # 282 テスト、約 5 秒
+python3 -m unittest discover -s tests -v   # 293 テスト、約 5 秒
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md を書き換え
 ```
 

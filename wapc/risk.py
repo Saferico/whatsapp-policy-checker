@@ -62,7 +62,8 @@ def _pct(part: float, whole: float) -> float:
 
 def assess(summary: dict) -> RiskModel:
     """Read a traffic summary and say which way the account is moving."""
-    sends = max(1, int(summary.get("typed_sends") or 0))
+    # A webhook log has no typed sends, only receipts; messages_out counts each message once.
+    sends = max(1, int(summary.get("typed_sends") or 0), int(summary.get("messages_out") or 0))
     recipients = int(summary.get("recipients") or 0)
     opt_outs = int(summary.get("opt_outs") or 0)
     after_opt_out = int(summary.get("sends_after_opt_out") or 0)
@@ -83,7 +84,9 @@ def assess(summary: dict) -> RiskModel:
         red += 1
         drivers.append(("24-hour window", f"{window_violations:,} free-form send(s) outside the window"))
     if errors.get("131049"):
-        red += 1
+        # Meta's per-person marketing cap: a sign of low engagement, not an enforcement
+        # action, so it moves the model to yellow rather than red.
+        yellow += 1
         drivers.append(("frequency cap", f"{errors['131049']:,} marketing message(s) Meta held back for low engagement"))
     if errors.get("131047"):
         yellow += 1

@@ -7,8 +7,8 @@ objected to, in Meta's own clause language, and a plain account of what changed.
 Both are already in the check result, so the letter is built from it rather than
 written from scratch by someone in a panic at midnight.
 
-English and Arabic, because those are the two the appeal channels and the owner
-share. Anything else falls back to English, and the letter says so.
+Written in seven languages (LETTER_LANGS); anything else falls back to English.
+The Arabic letter is in Modern Standard Arabic, because it goes to a reviewer.
 """
 
 from __future__ import annotations
@@ -57,6 +57,8 @@ _TEXT = {
         ),
         "changes_title": "What we changed",
         "changes_empty": "No blocking findings were left in our own check.",
+        "pending_title": "What we are fixing now",
+        "pending_note": "Our check still shows the items below. We are fixing them and will not resume the sends they concern until they are closed:",
         "commit_title": "What we commit to",
         "commit": (
             "1. Every outbound campaign runs only to numbers with a recorded opt-in: the number, the "
@@ -75,9 +77,9 @@ _TEXT = {
             "records or the message logs, and we can provide them per number on request."
         ),
         "sign": "Kind regards,\n{business}\n{contact}",
-        "appendix": "Appendix: findings and what we did",
+        "appendix": "Appendix: findings from our check",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| Severity | Finding | Clause | What we did |",
+        "appendix_head": "| Severity | Finding | Clause | Places |",
         "footer": (
             "Prepared with wa-policy-check {version}, which reads the published policy and our own "
             "logs. It is our own account of what changed; it is not a Meta decision and does not "
@@ -86,48 +88,55 @@ _TEXT = {
         "link": "Appeal channel: {url}",
     },
     "ar": {
-        "title": "طلب مراجعة رقم واتساب بزنس مقيّد",
-        "to": "إلى: Meta Platforms، دعم WhatsApp Business",
+        "title": "طلب مراجعة تقييد رقم واتساب للأعمال",
+        "to": "إلى: Meta Platforms، فريق دعم WhatsApp Business",
         "subject": "الموضوع: طلب مراجعة الرقم {number}",
-        "who": "النشاط: {business}",
-        "waba": "رقم حساب WhatsApp Business: {waba}",
+        "who": "اسم النشاط: {business}",
+        "waba": "معرّف حساب WhatsApp Business: {waba}",
         "contact": "للتواصل: {contact}",
         "restricted": "تاريخ التقييد: {date}",
         "reason": "السبب المذكور: {reason}",
         "opening": (
-            "بنكتب لطلب مراجعة التقييد على رقم واتساب بزنس {number}. قرأنا سياسة WhatsApp Business "
-            "Messaging Policy وإرشادات WhatsApp Messaging Guidelines، وفحصنا التدفقات والقوالب "
-            "وسجلات الرسائل بتاعتنا عليها قبل ما نكتب الرسالة دي."
+            "نكتب إليكم لطلب مراجعة التقييد المفروض على رقم واتساب للأعمال {number}. اطّلعنا على "
+            "سياسة WhatsApp Business Messaging Policy وإرشادات WhatsApp Messaging Guidelines، "
+            "وراجعنا مسارات المحادثة والقوالب وسجلات الرسائل لدينا في ضوئها قبل كتابة هذا الطلب."
         ),
-        "found_title": "اللي فحصناه واللي لقيناه",
+        "found_title": "ما راجعناه وما وجدناه",
         "found_body": (
-            "شغلنا كل تدفق وكل قالب وكل سجل إرسال عندنا على فحص ضد السياسة المنشورة: {rules} قاعدة، "
-            "كل واحدة مربوطة ببند. النتيجة {total} ملاحظة: {critical} حرجة، {high} عالية، "
-            "{medium} متوسطة، {low} منخفضة."
+            "أجرينا فحصًا لجميع مسارات المحادثة والقوالب وسجلات الإرسال لدينا مقابل السياسة المنشورة، "
+            "باستخدام {rules} قاعدة ترتبط كل منها ببند محدد. وأظهر الفحص {total} ملاحظة: {critical} "
+            "حرجة، و{high} عالية، و{medium} متوسطة، و{low} منخفضة."
         ),
-        "changes_title": "اللي غيّرناه",
-        "changes_empty": "مفيش ملاحظات حرجة فاضلة في الفحص بتاعنا.",
-        "commit_title": "اللي بنلتزم بيه",
+        "changes_title": "ما غيّرناه",
+        "changes_empty": "لم يتبقَّ في فحصنا أي ملاحظة حرجة أو عالية الخطورة.",
+        "pending_title": "ما نعمل على إصلاحه الآن",
+        "pending_note": (
+            "ما زال فحصنا يُظهر البنود التالية، ونعمل على إصلاحها، ولن نستأنف الإرسال المرتبط بها "
+            "قبل إغلاقها:"
+        ),
+        "commit_title": "ما نلتزم به",
         "commit": (
-            "1. أي حملة بتتبعت بس لأرقام عندنا موافقة مسجلة: الرقم والتاريخ والصفحة أو الرسالة اللي "
-            "اتاخدت فيها الموافقة ونصها.\n"
-            "2. كل قالب تسويقي فيه طريقة إيقاف، والإلغاء بيتنفذ من الإرسال اللي بعده على طول.\n"
-            "3. برّه نافذة الـ24 ساعة بنبعت قوالب معتمدة بس.\n"
-            "4. أي حد يقدر يوصل لموظف بشري في كل تدفق: تحويل في الشات أو تليفون أو إيميل.\n"
-            "5. مفيش أرقام كروت ولا مستندات هوية ولا بيانات صحية في الشات.\n"
-            "6. الفحص بقى جزء من عملية الإصدار عندنا، فأي تدفق يكسر بند مش هيتنشر."
+            "1. لا تُرسَل أي حملة إلا إلى أرقام لدينا موافقة مسجّلة منها: الرقم، والتاريخ، والصفحة أو "
+            "الرسالة التي أُخذت فيها الموافقة، ونصّها.\n"
+            "2. يتضمّن كل قالب تسويقي وسيلة لإيقاف الرسائل، ويُنفَّذ طلب الإيقاف قبل الإرسال التالي.\n"
+            "3. خارج نافذة خدمة العملاء البالغة 24 ساعة لا نرسل إلا قوالب معتمدة.\n"
+            "4. يستطيع العميل الوصول إلى موظف في كل مسار آلي، عبر التحويل في المحادثة أو الهاتف أو "
+            "البريد الإلكتروني.\n"
+            "5. لا نطلب في المحادثة أرقام بطاقات الدفع ولا وثائق الهوية ولا البيانات الصحية.\n"
+            "6. أصبح هذا الفحص جزءًا من خطوات الإطلاق لدينا، فلا يُنشر أي مسار يخالف بندًا من السياسة."
         ),
         "ask": (
-            "بنطلب رفع التقييد، أو مراجعة مع قائمة محددة باللي لسه محتاج تعديل. وجاهزين نجاوب على أي "
-            "سؤال عن التدفقات أو سجلات الموافقة أو سجلات الرسائل، ونقدر نبعتها لكل رقم لو طلبتم."
+            "نطلب رفع التقييد، أو مراجعة مصحوبة بقائمة محددة بما لا يزال بحاجة إلى تعديل. ونحن على "
+            "استعداد للإجابة عن أي سؤال حول مسارات المحادثة أو سجلات الموافقة أو سجلات الرسائل، "
+            "وتقديمها لكل رقم عند الطلب."
         ),
-        "sign": "مع التحية،\n{business}\n{contact}",
-        "appendix": "ملحق: الملاحظات واللي عملناه",
+        "sign": "مع خالص التحية،\n{business}\n{contact}",
+        "appendix": "ملحق: نتائج الفحص",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| الخطورة | الملاحظة | البند | اللي عملناه |",
+        "appendix_head": "| الخطورة | الملاحظة | البند | عدد المواضع |",
         "footer": (
-            "اتجهزت بأداة wa-policy-check {version} اللي بتقرأ السياسة المنشورة وسجلاتنا. ده كلامنا "
-            "إحنا عن اللي اتغير، مش قرار من Meta ومش ضمان للنتيجة."
+            "أُعدّ هذا الطلب بأداة wa-policy-check {version} التي تقرأ السياسة المنشورة وسجلاتنا. "
+            "وهو بياننا نحن عمّا تغيّر، وليس قرارًا من Meta ولا ضمانًا للنتيجة."
         ),
         "link": "قناة الاعتراض: {url}",
     },
@@ -136,6 +145,28 @@ _TEXT = {
 
 def _t(lang: str) -> dict[str, str]:
     return _TEXT[lang if lang in LETTER_LANGS else "en"]
+
+
+def _grouped(findings: list, lang: str) -> list[tuple]:
+    """One line per rule, with how many places it fired: a reviewer reads the kinds of
+    problem, and 3,000 identical rows would bury them."""
+    order: list[str] = []
+    groups: dict[str, list] = {}
+    for finding in findings:
+        if finding.rule_id not in groups:
+            order.append(finding.rule_id)
+            groups[finding.rule_id] = []
+        groups[finding.rule_id].append(finding)
+    out = []
+    for rule_id in order:
+        first = groups[rule_id][0]
+        title, fix = i18n.rule_text(first.rule_id, first.title, first.fix, lang)
+        if lang == "ar":
+            # The Arabic rule wording is colloquial and written to the owner; a letter to a
+            # reviewer names the finding in Meta's own (English) terms instead.
+            title = first.title
+        out.append((first, title, fix, len(groups[rule_id])))
+    return out
 
 
 def build(result: Result, details: AppealDetails, lang: str = "en") -> str:
@@ -183,11 +214,15 @@ def build(result: Result, details: AppealDetails, lang: str = "en") -> str:
     lines.append("")
     lines.append(f"## {t['changes_title']}")
     lines.append("")
-    blocking = [f for f in result.findings if f.severity in {"critical", "high"}]
+    blocking = _grouped([f for f in result.findings if f.severity in {"critical", "high"}], lang)
     if blocking:
-        for finding in blocking:
-            title, fix = i18n.rule_text(finding.rule_id, finding.title, finding.fix, lang)
-            lines.append(f"- {title}: {fix}")
+        # The check still shows these, so the letter must not claim they were changed.
+        lines[-2] = f"## {t['pending_title']}"
+        lines.append(t["pending_note"])
+        lines.append("")
+        for finding, title, _fix, count in blocking:
+            suffix = f" ({count}×)" if count > 1 else ""
+            lines.append(f"- {title}{suffix} [{finding.clause_obj.section}]")
     else:
         lines.append(t["changes_empty"])
     lines.append("")
@@ -203,15 +238,14 @@ def build(result: Result, details: AppealDetails, lang: str = "en") -> str:
     lines.append("")
     lines.append(t["appendix_head"])
     lines.append("| --- | --- | --- | --- |")
-    for finding in result.findings:
-        title, fix = i18n.rule_text(finding.rule_id, finding.title, finding.fix, lang)
+    for finding, title, fix, count in _grouped(result.findings, lang):
         clause = finding.clause_obj
         lines.append(
             t["appendix_row"].format(
                 severity=i18n.severity_label(finding.severity, lang, finding.severity),
                 title=title.replace("|", "/"),
                 clause=f"[{clause.key}]({clause.link})",
-                fix=fix.replace("|", "/"),
+                fix=str(count),
             )
         )
     lines.append("")
@@ -276,6 +310,8 @@ _TEXT.update({
         ),
         "changes_title": "Ce que nous avons changé",
         "changes_empty": "Aucun constat bloquant ne restait dans notre propre contrôle.",
+        "pending_title": "Ce que nous corrigeons maintenant",
+        "pending_note": "Notre contrôle montre encore les points ci-dessous. Nous les corrigeons et ne reprendrons pas les envois concernés avant qu'ils soient réglés :",
         "commit_title": "Nos engagements",
         "commit": (
             "1. Toute campagne ne part que vers des numéros dont le consentement est enregistré : le "
@@ -294,9 +330,9 @@ _TEXT.update({
             "ou les journaux, et pouvons les fournir numéro par numéro."
         ),
         "sign": "Cordialement,\n{business}\n{contact}",
-        "appendix": "Annexe : constats et ce que nous avons fait",
+        "appendix": "Annexe : constats de notre contrôle",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| Gravité | Constat | Clause | Ce que nous avons fait |",
+        "appendix_head": "| Gravité | Constat | Clause | Occurrences |",
         "footer": (
             "Préparé avec wa-policy-check {version}, qui lit la politique publiée et nos propres journaux. "
             "C'est notre compte rendu des changements ; ce n'est pas une décision de Meta et cela ne "
@@ -326,6 +362,8 @@ _TEXT.update({
         ),
         "changes_title": "Qué cambiamos",
         "changes_empty": "No quedaban hallazgos bloqueantes en nuestra propia revisión.",
+        "pending_title": "Lo que estamos corrigiendo ahora",
+        "pending_note": "Nuestra revisión todavía muestra los puntos siguientes. Los estamos corrigiendo y no reanudaremos los envíos afectados hasta cerrarlos:",
         "commit_title": "Nuestros compromisos",
         "commit": (
             "1. Toda campaña sale solo a números con consentimiento registrado: el número, la fecha, la "
@@ -344,9 +382,9 @@ _TEXT.update({
             "o los registros, y podemos enviarlos número por número."
         ),
         "sign": "Atentamente,\n{business}\n{contact}",
-        "appendix": "Anexo: hallazgos y lo que hicimos",
+        "appendix": "Anexo: hallazgos de nuestra revisión",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| Gravedad | Hallazgo | Cláusula | Lo que hicimos |",
+        "appendix_head": "| Gravedad | Hallazgo | Cláusula | Casos |",
         "footer": (
             "Preparado con wa-policy-check {version}, que lee la política publicada y nuestros propios "
             "registros. Es nuestro relato de los cambios; no es una decisión de Meta ni garantiza un "
@@ -376,6 +414,8 @@ _TEXT.update({
         ),
         "changes_title": "O que mudámos",
         "changes_empty": "Não ficaram achados bloqueantes na nossa própria verificação.",
+        "pending_title": "O que estamos a corrigir agora",
+        "pending_note": "A nossa verificação ainda mostra os pontos abaixo. Estamos a corrigi-los e não retomaremos os envios afetados até estarem resolvidos:",
         "commit_title": "Os nossos compromissos",
         "commit": (
             "1. Cada campanha só sai para números com consentimento registado: o número, a data, a página "
@@ -392,9 +432,9 @@ _TEXT.update({
             "e podemos enviá-los número a número."
         ),
         "sign": "Com os melhores cumprimentos,\n{business}\n{contact}",
-        "appendix": "Anexo: achados e o que fizemos",
+        "appendix": "Anexo: achados da nossa verificação",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| Gravidade | Achado | Cláusula | O que fizemos |",
+        "appendix_head": "| Gravidade | Achado | Cláusula | Ocorrências |",
         "footer": (
             "Preparado com o wa-policy-check {version}, que lê a política publicada e os nossos registos. "
             "É o nosso relato das mudanças; não é uma decisão da Meta nem garante resultado."
@@ -423,6 +463,8 @@ _TEXT.update({
         ),
         "changes_title": "Was wir geändert haben",
         "changes_empty": "In unserer eigenen Prüfung blieben keine blockierenden Befunde übrig.",
+        "pending_title": "Was wir gerade beheben",
+        "pending_note": "Unsere Prüfung zeigt noch die folgenden Punkte. Wir beheben sie und nehmen die betroffenen Sendungen erst wieder auf, wenn sie erledigt sind:",
         "commit_title": "Wozu wir uns verpflichten",
         "commit": (
             "1. Jede Kampagne geht nur an Nummern mit belegter Einwilligung: Nummer, Datum, Seite oder "
@@ -440,9 +482,9 @@ _TEXT.update({
             "Einwilligungsnachweisen oder den Protokollen und können sie pro Nummer liefern."
         ),
         "sign": "Mit freundlichen Grüßen\n{business}\n{contact}",
-        "appendix": "Anhang: Befunde und was wir getan haben",
+        "appendix": "Anhang: Befunde unserer Prüfung",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| Schwere | Befund | Klausel | Was wir getan haben |",
+        "appendix_head": "| Schwere | Befund | Klausel | Stellen |",
         "footer": (
             "Erstellt mit wa-policy-check {version}, das die veröffentlichte Richtlinie und unsere eigenen "
             "Protokolle liest. Das ist unsere Darstellung der Änderungen; es ist keine Entscheidung von "
@@ -472,6 +514,8 @@ _TEXT.update({
         ),
         "changes_title": "Neyi değiştirdik",
         "changes_empty": "Kendi denetimimizde engelleyici bulgu kalmadı.",
+        "pending_title": "Şu anda düzelttiklerimiz",
+        "pending_note": "Denetimimiz aşağıdaki maddeleri hâlâ gösteriyor. Bunları düzeltiyoruz ve kapatılana kadar ilgili gönderimlere devam etmeyeceğiz:",
         "commit_title": "Taahhütlerimiz",
         "commit": (
             "1. Her kampanya yalnızca izni kayıtlı numaralara gider: numara, tarih, iznin alındığı sayfa "
@@ -488,9 +532,9 @@ _TEXT.update({
             "soruya yanıt veririz ve bunları numara bazında iletebiliriz."
         ),
         "sign": "Saygılarımızla,\n{business}\n{contact}",
-        "appendix": "Ek: bulgular ve yaptıklarımız",
+        "appendix": "Ek: denetimimizin bulguları",
         "appendix_row": "| {severity} | {title} | {clause} | {fix} |",
-        "appendix_head": "| Önem | Bulgu | Madde | Yaptığımız |",
+        "appendix_head": "| Önem | Bulgu | Madde | Yer sayısı |",
         "footer": (
             "wa-policy-check {version} ile hazırlandı; yayımlanmış politikayı ve kendi kayıtlarımızı okur. "
             "Bu, değişikliklerin bizim anlatımıdır; Meta kararı değildir ve sonuç garantisi vermez."

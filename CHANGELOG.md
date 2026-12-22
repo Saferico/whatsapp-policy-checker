@@ -3,7 +3,22 @@
 
 Every version below is on `main`, with the tests that cover it.
 
-**Version note (21 December 2026):** the top entry below is on `main`, but `pyproject.toml` still declares `1.0.0` and the tag cut today is `v1.0.0`. The version bump to 1.1 is pending; until it lands, the badge in the README points at the `v1.0.0` tag.
+**Version note (22 December 2026):** `pyproject.toml` declares `1.1.1`, which covers the 1.1 and 1.1.1 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+
+## 1.1.1
+
+- PDF report: wrapping no longer re-measures the whole line for every word, and the report
+  prints the first 150 findings with a count of the rest, so a large paste renders in under
+  two seconds instead of 25 and the file stays small.
+- Appeal letter: while the check still shows critical or high findings, the section is "What
+  we are fixing now" instead of "What we changed", so the letter no longer tells Meta that open
+  problems were fixed. Findings are grouped by rule with a count, the Arabic letter is in
+  Modern Standard Arabic, and the letter names findings instead of addressing fixes to the
+  owner.
+- Quality model: error 131049 (Meta's marketing frequency cap) moves the model to yellow, not
+  red, and a webhook-only log uses its message count for the reply rate.
+- Template format: button labels with emoji, placeholders or markup are flagged.
+- docs/COMPARISON.md compares the template checkers and ban-risk quiz from their own pages.
 
 ## 1.1
 

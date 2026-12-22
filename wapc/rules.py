@@ -1239,6 +1239,14 @@ def rule_template_format(bot: Bot) -> list[Finding]:
                 problems.append(f"{part} has a line break")
             if re.search(r"[*_~`]", text):
                 problems.append(f"{part} has formatting markup (* _ ~ `)")
+        for number, button in enumerate(template.buttons, start=1):
+            label = button.text or ""
+            if tpl.EMOJI.search(label):
+                problems.append(f"button {number} label has an emoji")
+            if tpl.variables(label):
+                problems.append(f"button {number} label has a placeholder (labels are fixed text)")
+            if re.search(r"[*~`]", label) or "\n" in label:
+                problems.append(f"button {number} label has formatting markup or a line break")
         if not tpl.NAME_OK.match(template.name):
             problems.append(
                 f'name "{template.name}" must be lowercase letters, numbers and underscores only'

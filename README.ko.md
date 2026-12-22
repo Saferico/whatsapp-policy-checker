@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -62,7 +62,7 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 | ✉️ | **이의 제기 편지** | 당신의 지적으로 만들어지고, 항목마다 조항이 인용되며 Meta의 이의 제기 경로가 링크됩니다. |
 | 📈 | **품질 모델** | 트래픽 로그에서: 계정이 어느 쪽으로 움직이는지, 품질, 한도, 요인. 어디서나 모델이라고 표시하고 Meta의 판정이라고 쓰지 않습니다. |
 | 🖥️ | **네 가지 출력** | 터미널 텍스트, JSON, PR 코멘트용 Markdown, GitHub 코드 스캔용 SARIF, 그리고 독립 HTML 보고서와 PDF. |
-| 🧪 | **282개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
+| 🧪 | **293개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
 
 규칙 카탈로그는 규칙에서 생성되며, 어떤 절이 규칙을 잃으면 실패하는 테스트가 있습니다: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -72,7 +72,7 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 
 | 항목 | 수치 | 측정 방법 |
 | --- | --- | --- |
-| 테스트 묶음 | **282개 테스트, 4.6초** | `python3 -m unittest discover -s tests` 자체 측정 |
+| 테스트 묶음 | **293개 테스트, 4.6초** | `python3 -m unittest discover -s tests` 자체 측정 |
 | 예제 봇 검사 | **70 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
 | webhook 로그 스캔 | **57 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
 | PDF 보고서 | **128 ms**, 117,089바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
@@ -240,7 +240,7 @@ wapc/
 ## 기여
 
 ```bash
-python3 -m unittest discover -s tests -v   # 282개 테스트, 약 5초
+python3 -m unittest discover -s tests -v   # 293개 테스트, 약 5초
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md를 다시 씀
 ```
 

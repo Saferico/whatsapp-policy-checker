@@ -1,7 +1,9 @@
 # How whatsapp-policy-checker compares
 
-There is no second open-source tool doing this job that we could find, so the honest comparison is against the two
-things a team actually does instead: send the template and let Meta review it, or read the policy and check by hand.
+We found no other open-source tool that checks a whole bot (flows, templates, copy and traffic logs) against the
+policy. There are template checkers and ban-risk quizzes, compared in the second table below from their own public
+pages. The first table compares the checker with what a team does without any tool: send the template and let Meta
+review it, or read the policy and check by hand.
 
 Every claim about WhatsApp or Meta below comes from Meta's own published policy, fetched on 21 December 2026 and
 linked under **Sources**. Nothing here is a claim about Meta's internal review.
@@ -18,6 +20,27 @@ linked under **Sources**. Nothing here is a claim about Meta's internal review.
 | Sees your account quality rating or template history | No | Yes, it is Meta's own data | No |
 | Costs money | No | No | Staff time |
 
+## Tools that check templates or ban risk
+
+Read from each tool's own public page on 22 December 2026 ([2]-[6]). Prices and features change; the claims about
+accuracy are the vendors' own and were not verified.
+
+| | **whatsapp-policy-checker** | Apify WhatsApp Template Validator [2] | RichAutomate template checker [3] | DelightChat template editor [4] | Wati ban-risk checker [5] |
+|---|---|---|---|---|---|
+| Price | Free, MIT | $0.05 per template, $0.03 in bulk, $0.15 per AI fix | Free preview; the full report is sent after you give a phone number | Part of the DelightChat product | Free, no sign-up |
+| What it reads | Flows, templates, copy, data fields, profile, traffic logs | Templates | One template | Templates in its editor | Your answers to 7 questions |
+| Template structure and limits | Yes | Yes | Yes | Variables, blank lines, footer, button text | No |
+| Category forecast | Yes | Yes | Downgrade risk only | No | No |
+| Opt-in, opt-out, 24-hour window, escalation | Per flow, and from real logs | No | Opt-in wording only | No | As questions |
+| Clause quoted per finding | Yes | No | No | No | No |
+| Fixed copy | Free, rule-based | AI, paid | In the gated report | No | No |
+| Claimed accuracy | None claimed | "~85%" on a 1,200-template benchmark | "roughly 92% of preventable rejections" | None stated | None stated |
+| Runs offline, nothing uploaded | Yes | No | No | No | No |
+
+Where they are ahead: the two template checkers publish an accuracy figure measured against real Meta decisions,
+and Apify uses an AI model for borderline copy. This checker has no such benchmark yet, and its copy rules are
+keyword and structure rules.
+
 ## Where whatsapp-policy-checker is worse
 
 - **It is not the reviewer.** Meta's review is the only decision that counts. This tool can be wrong in both
@@ -26,8 +49,10 @@ linked under **Sources**. Nothing here is a claim about Meta's internal review.
   data; we never read them. A finding here is about text and structure, not about your standing.
 - **It is not affiliated with Meta.** No endorsement, no privileged information, no early sight of policy changes.
   When the policy changes, this tool is out of date until someone updates the rules.
-- **Commercial compliance suites exist** (BSP dashboards, template libraries sold with messaging platforms). We make
-  no claims about them here: we did not fetch and verify their documentation, so they are not in the table.
+- **No accuracy benchmark.** Two paid or gated checkers above publish an agreement rate with Meta's decisions.
+  This tool does not, so a pass here is a reading of the rules, not a measured prediction.
+- **Messaging-platform suites** (BSP dashboards, template libraries sold with messaging platforms) are not in the
+  tables unless their pages could be read and checked.
 - **One reading of the policy.** Where the published text is ambiguous, we pick a reading and say so in the finding;
   a lawyer may pick another.
 
@@ -37,3 +62,10 @@ linked under **Sources**. Nothing here is a claim about Meta's internal review.
    https://business.whatsapp.com/policy (also at https://www.whatsapp.com/legal/business-policy/)
    Meta's developer documentation for message templates could not be fetched from the machine that built this table
    (the page returned "Your Request Couldn't Be Processed"), so nothing in this table rests on it.
+2. Apify, WhatsApp Template Validator: https://apify.com/fabien1106/whatsapp-template-validator
+3. RichAutomate, template approval checker: https://richautomate.in/tools/template-approval-checker
+4. DelightChat changelog, 5 November 2026, "Template editor checks formatting before you submit":
+   https://www.delightchat.io/changelog/template-editor-checks-formatting-before-you-submit
+5. Wati, WhatsApp ban risk checker: https://www.wati.io/free-tool/whatsapp-ban-risk-checker/
+6. Meta, WhatsApp error codes (for the traffic rules):
+   https://developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes

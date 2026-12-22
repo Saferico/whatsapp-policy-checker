@@ -32,6 +32,7 @@ UI_AR = {
     "warn": "محتاج تعديل",
     "fail": "هيترفض غالبًا",
     "no_findings": "مفيش ملاحظات",
+    "more_findings": "فيه {n} ملاحظة كمان مش مطبوعة هنا، وتقرير JSON وHTML فيهم كلهم.",
     "traffic": "حركة الرسائل",
     "summary_doc": "ملخص من توثيق Meta",
     "disclaimer": (
@@ -336,6 +337,7 @@ UI_FR = {
     "warn": "À corriger",
     "fail": "Sera probablement refusé",
     "no_findings": "Aucune remarque",
+    "more_findings": "{n} autres remarques ne sont pas imprimées ici ; les rapports JSON et HTML les listent toutes.",
     "summary_doc": "Résumé de la documentation Meta",
     "traffic": "Trafic",
     "disclaimer": (
@@ -382,6 +384,7 @@ UI_ES = {
     "warn": "Necesita cambios",
     "fail": "Probablemente se rechace",
     "no_findings": "Sin hallazgos",
+    "more_findings": "Hay {n} hallazgos más que no se imprimen aquí; los informes JSON y HTML los listan todos.",
     "summary_doc": "Resumen de la documentación de Meta",
     "traffic": "Tráfico",
     "disclaimer": (
@@ -428,6 +431,7 @@ UI_PT = {
     "warn": "Precisa de ajustes",
     "fail": "Provavelmente será recusado",
     "no_findings": "Sem achados",
+    "more_findings": "Há mais {n} achados que não são impressos aqui; os relatórios JSON e HTML listam todos.",
     "summary_doc": "Resumo da documentação da Meta",
     "traffic": "Tráfego",
     "disclaimer": (
@@ -620,6 +624,7 @@ UI_DE = {
     "warn": "Überarbeiten",
     "fail": "Wird wahrscheinlich abgelehnt",
     "no_findings": "Keine Befunde",
+    "more_findings": "{n} weitere Befunde sind hier nicht gedruckt; die JSON- und HTML-Berichte listen alle auf.",
     "summary_doc": "Zusammenfassung der Meta-Dokumentation",
     "traffic": "Traffic",
     "disclaimer": (
@@ -666,6 +671,7 @@ UI_TR = {
     "warn": "Düzeltilmeli",
     "fail": "Muhtemelen reddedilir",
     "no_findings": "Bulgu yok",
+    "more_findings": "Burada basılmayan {n} bulgu daha var; JSON ve HTML raporları hepsini listeler.",
     "summary_doc": "Meta belgelerinin özeti",
     "traffic": "Trafik",
     "disclaimer": (
@@ -815,6 +821,7 @@ UI_EN: dict[str, str] = {
     "warn": 'Needs changes',
     "fail": 'Likely rejected',
     "no_findings": 'No findings',
+    "more_findings": "{n} more findings are not printed here; the JSON and HTML reports list them all.",
     "summary_doc": 'Summary of Meta docs',
     "traffic": 'Traffic read',
     "disclaimer": 'This is a reading of published policy, not a Meta decision. It cannot see your account, your quality rating or your template history. Not affiliated with or endorsed by Meta.',

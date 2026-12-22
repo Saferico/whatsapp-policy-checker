@@ -10,7 +10,7 @@ from .engine import Result
 from .rules import SEVERITY_LABEL
 
 TOOL_NAME = "wa-policy-check"
-VERSION = "1.0.0"
+VERSION = "1.1.1"
 TALKIXA_URL = "https://talkixa.com"
 TALKIXA_LINE = (
     "We built this checker for our own WhatsApp automation at Talkixa. "

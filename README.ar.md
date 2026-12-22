@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-282%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-293%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-50-2ea44f)
 
@@ -62,7 +62,7 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | ✉️ | **خطاب الاعتراض** | يُبنى من ملاحظاتك، مع اقتباس البند لكل بند وروابط مسارات الاعتراض. |
 | 📈 | **نموذج جودة** | من سجل حركة: إلى أين يتجه الحساب، والجودة، والحد، والأسباب — موسومًا في كل مكان كنموذج، لا كحكم من Meta. |
 | 🖥️ | **أربعة مخرجات** | نص للطرفية، وJSON، وMarkdown لتعليق PR، وSARIF لفحص كود GitHub، مع تقرير HTML مستقل وPDF. |
-| 🧪 | **282 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
+| 🧪 | **293 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
 
 كتالوج القواعد، مولَّد من القواعد مع اختبار يفشل عندما يفقد بندٌ قاعدته: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -72,7 +72,7 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | ما | الرقم | كيف قيس |
 | --- | --- | --- |
-| حزمة الاختبارات | **282 اختبارًا، 4.6 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
+| حزمة الاختبارات | **293 اختبارًا، 4.6 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
 | فحص البوت النموذجي | **70 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
 | فحص سجل webhook | **57 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
 | تقرير PDF | **128 مللي ثانية**، 117,089 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
@@ -240,7 +240,7 @@ wapc/
 ## المساهمة
 
 ```bash
-python3 -m unittest discover -s tests -v   # 282 اختبارًا، نحو 5 ثوانٍ
+python3 -m unittest discover -s tests -v   # 293 اختبارًا، نحو 5 ثوانٍ
 python3 scripts/gen_catalogue.py           # يعيد كتابة docs/rule-catalogue.md
 ```
 

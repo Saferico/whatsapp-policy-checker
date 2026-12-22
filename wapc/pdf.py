@@ -141,8 +141,16 @@ class TrueType:
         width = self.widths[gid] if gid < len(self.widths) else self.widths[-1]
         return round(width * 1000 / self.units_per_em)
 
+    def char_width(self, char: str) -> int:
+        """Advance of one character, cached: wrapping measures the same letters millions of times."""
+        cache = self.__dict__.setdefault("_char_widths", {})
+        width = cache.get(char)
+        if width is None:
+            width = cache[char] = self.advance(self.gid(char))
+        return width
+
     def text_width(self, text: str, size: float) -> float:
-        return sum(self.advance(self.gid(char)) for char in text) * size / 1000.0
+        return sum(self.char_width(char) for char in text) * size / 1000.0
 
 
 # --------------------------------------------------------------------------
@@ -379,16 +387,23 @@ class PDF:
 
     def wrap(self, text: str, size: float, width: float, rtl: bool = False) -> list[str]:
         """Break a paragraph into lines that fit the width."""
+        # Widths add up, so measure each word once instead of re-measuring the whole line
+        # for every word (that was quadratic in the paragraph length).
         words = (text or "").split()
         lines: list[str] = []
         current = ""
+        current_width = 0.0
+        space = self.font.text_width(" ", size)
         for word in words:
-            candidate = f"{current} {word}".strip()
-            if self.font.text_width(candidate, size) <= width or not current:
-                current = candidate
+            word_width = self.font.text_width(word, size)
+            if not current:
+                current, current_width = word, word_width
+            elif current_width + space + word_width <= width:
+                current = f"{current} {word}"
+                current_width += space + word_width
             else:
                 lines.append(current)
-                current = word
+                current, current_width = word, word_width
         if current:
             lines.append(current)
         return lines or [""]
@@ -575,6 +590,11 @@ def _footer(doc: PDF, page: int, total: int, lang: str, rtl: bool) -> None:
     doc.text(PAGE_W - MARGIN - doc.font.text_width(label, 7.5), y, label, 7.5, MUTED)
 
 
+# A report a person reads; past this many findings the rest are summarised, so a
+# huge paste cannot turn one request into minutes of work and a 6 MB file.
+MAX_PDF_FINDINGS = 150
+
+
 def render_report(result, lang: str = "en") -> bytes:
     """The full report as a PDF, in the language the caller asked for."""
     from . import i18n, policy, report
@@ -645,7 +665,8 @@ def render_report(result, lang: str = "en") -> bytes:
     if not result.findings:
         doc.paragraph(ui("no_findings", "No findings"), 12, width, SEVERITY_RGB["none"], 1.5, rtl)
 
-    for finding in result.findings:
+    shown = result.findings[:MAX_PDF_FINDINGS]
+    for finding in shown:
         clause = finding.clause_obj
         title, fix = i18n.rule_text(finding.rule_id, finding.title, finding.fix, lang)
         colour = SEVERITY_RGB.get(finding.severity, MUTED)
@@ -654,7 +675,8 @@ def render_report(result, lang: str = "en") -> bytes:
         doc.paragraph(f"{i18n.severity_label(finding.severity, lang, finding.severity.upper())}  ·  {title}",
                       12, width, colour, 1.35, rtl)
         doc.paragraph(f"{ui('where', 'Where')}: {finding.location}", 8.5, width, MUTED, 1.4, rtl)
-        doc.paragraph(f"{ui('found', 'Found')}: {finding.evidence}", 9, width, INK, 1.45, rtl)
+        evidence = finding.evidence if len(finding.evidence) <= 800 else finding.evidence[:797] + "..."
+        doc.paragraph(f"{ui('found', 'Found')}: {evidence}", 9, width, INK, 1.45, rtl)
         quote = clause.quote if len(clause.quote) <= 600 else clause.quote[:597] + "..."
         doc.paragraph(f"{ui('policy', 'Policy text')}: {quote}", 9, width, (0.25, 0.29, 0.35), 1.45, rtl)
         doc.paragraph(f"{clause.link}", 7.5, width, MUTED, 1.4, rtl)
@@ -662,9 +684,17 @@ def render_report(result, lang: str = "en") -> bytes:
         if finding.note:
             doc.paragraph(f"{ui('note', 'Note')}: {finding.note}", 8, width, MUTED, 1.45, rtl)
         doc.rule((0.9, 0.91, 0.93))
+    hidden = len(result.findings) - len(shown)
+    if hidden > 0:
+        doc.space(6)
+        doc.paragraph(
+            ui("more_findings", "{n} more findings are not printed here; the JSON and HTML reports list them all.")
+            .replace("{n}", f"{hidden:,}"),
+            9.5, width, MUTED, 1.45, rtl,
+        )
 
     # -- template forecast ----------------------------------------------
-    assessments = result.template_assessments
+    assessments = result.template_assessments[:MAX_PDF_FINDINGS]
     if assessments:
         doc.ensure(90)
         doc.space(8)
