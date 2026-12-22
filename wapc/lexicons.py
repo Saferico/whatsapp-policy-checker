@@ -6,14 +6,16 @@ that in one place, so a new language is one edit here instead of a hunt through
 the rule code.
 
 Languages follow the ones Talkixa sells in (its own language switcher, read
-2026-12-20): English, Arabic, French, Spanish, Portuguese, German, Turkish.
+2026-12-20): English, Arabic, French, Spanish, Portuguese, German, Turkish, plus
+Hindi for the copy rules only (India is WhatsApp's largest market; the reports
+themselves stay in the seven languages above).
 """
 
 from __future__ import annotations
 
 import re
 
-LANGS = ("en", "ar", "fr", "es", "pt", "de", "tr")
+LANGS = ("en", "ar", "fr", "es", "pt", "de", "tr", "hi")
 
 LANG_NAMES = {
     "en": "English",
@@ -23,6 +25,7 @@ LANG_NAMES = {
     "pt": "Português",
     "de": "Deutsch",
     "tr": "Türkçe",
+    "hi": "हिन्दी",
 }
 
 # topic -> language -> phrases. Phrases are matched case-insensitively and with
@@ -36,6 +39,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("preço", "quanto", "total", "custo"),
         "de": ("preis", "kosten", "wie viel", "gesamt"),
         "tr": ("fiyat", "ücret", "ne kadar", "toplam"),
+        "hi": ("कीमत", "दाम", "मूल्य", "रुपये", "₹"),
     },
     "delivery": {
         "en": ("delivery", "delivered", "shipping", "ships", "arrives", "business days", "same day"),
@@ -45,6 +49,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("entrega", "envio", "dias úteis"),
         "de": ("lieferung", "versand", "werktage"),
         "tr": ("teslimat", "kargo", "iş günü"),
+        "hi": ("डिलीवरी", "शिपिंग", "पहुंचेगा", "पहुँचेगा"),
     },
     "returns": {
         "en": ("return", "returns", "refund", "refunds", "exchange", "exchanges", "returns policy", "money back"),
@@ -54,6 +59,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("devolução", "reembolso", "troca"),
         "de": ("rückgabe", "erstattung", "umtausch"),
         "tr": ("iade", "geri ödeme", "değişim"),
+        "hi": ("रिटर्न", "रिफंड", "वापसी", "पैसे वापस"),
     },
     "age_gate": {
         "en": ("18+", "over 18", "date of birth", "year of birth", "age verification", "are you 18", "must be 18"),
@@ -63,6 +69,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("18 anos", "data de nascimento", "maior de idade", "verificação de idade"),
         "de": ("18 jahre", "volljährig", "geburtsdatum", "altersverifikation"),
         "tr": ("18 yaş", "doğum tarihi", "reşit", "yaş doğrulama"),
+        "hi": ("18 वर्ष", "18 साल", "जन्म तिथि", "उम्र की पुष्टि"),
     },
     "counterfeit": {
         "en": ("replica", "counterfeit", "fake", "knock-off", "knockoff", "aaa quality", "first copy", "mirror quality"),
@@ -72,6 +79,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("réplica", "falsificado", "imitação"),
         "de": ("fälschung", "replik", "nachbau"),
         "tr": ("taklit", "replika", "sahte"),
+        "hi": ("नकली", "डुप्लीकेट", "फर्स्ट कॉपी", "फ़र्स्ट कॉपी"),
     },
     "live_animals": {
         "en": ("live animal", "puppies for sale", "kittens for sale", "birds for sale"),
@@ -81,6 +89,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("animais vivos", "filhotes à venda"),
         "de": ("lebende tiere", "welpen zu verkaufen"),
         "tr": ("canlı hayvan", "yavru kedi", "yavru köpek"),
+        "hi": ("पिल्ले बिक्री", "बिक्री के लिए जानवर"),
     },
     "recalled": {
         "en": ("recalled", "expired stock", "past expiry", "out of date stock"),
@@ -90,6 +99,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("recolhido do mercado", "vencido"),
         "de": ("rückruf", "abgelaufen"),
         "tr": ("geri çağrılan", "son kullanma tarihi geçmiş"),
+        "hi": ("एक्सपायर्ड स्टॉक", "एक्सपायरी निकल"),
     },
     "stolen": {
         "en": ("stolen", "no receipt", "fell off a truck"),
@@ -99,6 +109,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("roubado", "sem nota fiscal"),
         "de": ("gestohlen", "ohne rechnung"),
         "tr": ("çalıntı", "faturasız"),
+        "hi": ("चोरी का", "बिना बिल"),
     },
     "opt_out": {
         "en": ("stop", "unsubscribe", "opt out", "opt-out", "stop promotions", "stop offers", "cancel messages"),
@@ -108,6 +119,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("sair", "descadastrar", "cancelar", "parar mensagens", "não quero mais"),
         "de": ("stopp", "abmelden", "abbestellen", "keine werbung mehr", "abbrechen"),
         "tr": ("dur", "iptal", "abonelikten çık", "mesaj istemiyorum", "göndermeyi bırak"),
+        "hi": ("रोकें", "बंद करें", "अनसब्सक्राइब", "संदेश बंद करें", "मैसेज बंद करें"),
     },
     "escalation": {
         "en": ("talk to a human", "speak to an agent", "human agent", "customer service", "call us", "email us", "support"),
@@ -117,6 +129,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("falar com uma pessoa", "atendente", "atendimento", "ligue para nós", "suporte"),
         "de": ("mitarbeiter", "kundenservice", "mensch", "rufen sie uns an", "support"),
         "tr": ("müşteri temsilcisi", "insan", "destek", "bizi arayın", "temsilci"),
+        "hi": ("ग्राहक सेवा", "कस्टमर केयर", "एजेंट से बात", "हमें कॉल करें", "सहायता"),
     },
     "promo": {
         "en": ("offer", "discount", "sale", "deal", "promo", "% off", "coupon", "buy now", "limited time", "free"),
@@ -126,6 +139,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("oferta", "desconto", "promoção", "cupom", "compre agora", "grátis"),
         "de": ("angebot", "rabatt", "aktion", "gutschein", "jetzt kaufen", "kostenlos"),
         "tr": ("teklif", "indirim", "kampanya", "kupon", "hemen al", "ücretsiz"),
+        "hi": ("ऑफर", "ऑफ़र", "छूट", "डिस्काउंट", "सेल", "कूपन", "अभी खरीदें", "सीमित समय", "मुफ्त", "मुफ़्त", "फ्री", "फ़्री"),
     },
     "health_claim": {
         "en": ("cure", "cures", "treat", "treats", "heals", "medical advice", "diagnosis", "prescription"),
@@ -135,6 +149,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("cura", "tratamento", "diagnóstico", "receita médica"),
         "de": ("heilung", "behandlung", "diagnose", "rezept"),
         "tr": ("tedavi", "şifa", "teşhis", "reçete"),
+        "hi": ("इलाज", "रोग मुक्त", "निदान", "डॉक्टर की पर्ची"),
     },
     "id_request": {
         "en": ("id card", "passport", "national id", "card number", "cvv", "iban", "account number"),
@@ -144,6 +159,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("documento de identidade", "passaporte", "número do cartão", "cvv", "iban"),
         "de": ("ausweis", "personalausweis", "kartennummer", "cvv", "iban"),
         "tr": ("kimlik", "pasaport", "kart numarası", "cvv", "iban"),
+        "hi": ("आधार नंबर", "आधार कार्ड", "पैन कार्ड", "पासपोर्ट", "कार्ड नंबर", "खाता संख्या"),
     },
     "fraud": {
         "en": ("you have won", "you won", "claim your prize", "guaranteed return", "guaranteed profit",
@@ -167,6 +183,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
                "risikofreie investition", "senden sie ihre bankdaten", "bestätigen sie ihr konto"),
         "tr": ("kazandınız", "ödülünüzü alın", "garantili getiri", "paranızı ikiye katlayın",
                "risksiz yatırım", "banka bilgilerinizi gönderin", "hesabınızı doğrulayın"),
+        "hi": ("आपने जीता", "आप जीत गए", "इनाम पाएं", "लॉटरी जीती", "गारंटीड रिटर्न", "पैसा दोगुना", "बैंक डिटेल भेजें", "ओटीपी बताएं", "ओटीपी शेयर करें", "आपका खाता बंद हो जाएगा", "आपका पार्सल रुका", "कस्टम शुल्क जमा करें"),
     },
     "threat": {
         # Meta's template review: "threatening a customer with legal action or threatening to publicly shame them".
@@ -183,6 +200,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
                "publicaremos seu nome"),
         "de": ("rechtliche schritte gegen sie", "gerichtliche schritte", "wir verklagen sie", "ihren namen veröffentlichen"),
         "tr": ("yasal işlem başlat", "hakkınızda dava", "dava açacağız", "adınızı ifşa"),
+        "hi": ("कानूनी कार्रवाई", "केस कर देंगे", "पुलिस में शिकायत", "नाम सार्वजनिक", "बदनाम कर देंगे", "आपके दफ्तर में बताएंगे"),
     },
     "consent_value": {
         "en": ("offers", "updates", "reminders", "news", "deals", "order updates"),
@@ -192,6 +210,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("ofertas", "atualizações", "lembretes", "novidades"),
         "de": ("angebote", "aktualisierungen", "erinnerungen", "neuigkeiten"),
         "tr": ("teklifler", "güncellemeler", "hatırlatmalar", "fırsatlar"),
+        "hi": ("ऑफर", "अपडेट", "रिमाइंडर", "खबरें"),
     },
 }
 

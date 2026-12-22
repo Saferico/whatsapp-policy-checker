@@ -3,7 +3,22 @@
 
 Every version below is on `main`, with the tests that cover it.
 
-**Version note (22 December 2026):** `pyproject.toml` declares `1.3.0`, which covers the 1.1 to 1.3.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+**Version note (22 December 2026):** `pyproject.toml` declares `1.4.0`, which covers the 1.1 to 1.4.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+
+## 1.4.0
+
+- The template editor at `/editor`: a phone preview that renders WhatsApp's markup and the sample values as you
+  type, and under it the forecast, the likely category and rejection code, each finding with its fix (in the page's
+  language), a safer rewrite with one click to use it, and the JSON body for Meta's
+  `POST /<WABA_ID>/message_templates`. `POST /api/editor` serves the same answer.
+- Hindi in the copy rules: offers, scams, threats, card, Aadhaar and PAN requests (the last four digits stay
+  allowed), and stop lines. Reports stay in the seven languages.
+- A log of account events pasted into the web checker shows the account-health reading instead of an error.
+- `wapc fix` on a template sheet writes the sheet back as CSV.
+- A template file or the editor no longer gets the bot-wide "nothing handles an opt-out" finding, because it
+  holds no flows to judge; the per-template stop-line rule still applies.
+- `wapc fix` leaves Meta's own authentication text ("{{1}} is your verification code") as it is.
+- `python3 -m wapc.cli` runs again: the entry point had moved above the functions it calls.
 
 ## 1.3.0
 

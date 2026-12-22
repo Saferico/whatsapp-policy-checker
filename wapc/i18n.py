@@ -34,6 +34,7 @@ UI_AR = {
     "no_findings": "مفيش ملاحظات",
     "more_findings": "فيه {n} ملاحظة كمان مش مطبوعة هنا، وتقرير JSON وHTML فيهم كلهم.",
     "quiz_link": "مفيش ملف للبوت؟ جاوب على 15 سؤال وخد نفس التقرير",
+    "editor_link": "محرر القوالب: اكتب القالب وشوفه على الموبايل وتوقع مراجعة Meta وانت بتكتب",
     "traffic": "حركة الرسائل",
     "summary_doc": "ملخص من توثيق Meta",
     "disclaimer": (
@@ -348,6 +349,7 @@ UI_FR = {
     "no_findings": "Aucune remarque",
     "more_findings": "{n} autres remarques ne sont pas imprimées ici ; les rapports JSON et HTML les listent toutes.",
     "quiz_link": "Pas de fichier de bot ? Répondez à 15 questions et obtenez le même rapport",
+    "editor_link": "Éditeur de modèles : écrivez, voyez le téléphone et la prévision de Meta pendant la saisie",
     "summary_doc": "Résumé de la documentation Meta",
     "traffic": "Trafic",
     "disclaimer": (
@@ -396,6 +398,7 @@ UI_ES = {
     "no_findings": "Sin hallazgos",
     "more_findings": "Hay {n} hallazgos más que no se imprimen aquí; los informes JSON y HTML los listan todos.",
     "quiz_link": "¿No tienes el archivo del bot? Responde 15 preguntas y recibe el mismo informe",
+    "editor_link": "Editor de plantillas: escribe y ve el teléfono y la previsión de Meta mientras escribes",
     "summary_doc": "Resumen de la documentación de Meta",
     "traffic": "Tráfico",
     "disclaimer": (
@@ -444,6 +447,7 @@ UI_PT = {
     "no_findings": "Sem achados",
     "more_findings": "Há mais {n} achados que não são impressos aqui; os relatórios JSON e HTML listam todos.",
     "quiz_link": "Não tem o arquivo do bot? Responda a 15 perguntas e receba o mesmo relatório",
+    "editor_link": "Editor de modelos: escreva e veja o celular e a previsão da Meta enquanto digita",
     "summary_doc": "Resumo da documentação da Meta",
     "traffic": "Tráfego",
     "disclaimer": (
@@ -644,6 +648,7 @@ UI_DE = {
     "no_findings": "Keine Befunde",
     "more_findings": "{n} weitere Befunde sind hier nicht gedruckt; die JSON- und HTML-Berichte listen alle auf.",
     "quiz_link": "Keine Bot-Datei? Beantworten Sie 15 Fragen und erhalten Sie denselben Bericht",
+    "editor_link": "Vorlagen-Editor: schreiben und dabei Telefonansicht und Metas Prognose sehen",
     "summary_doc": "Zusammenfassung der Meta-Dokumentation",
     "traffic": "Traffic",
     "disclaimer": (
@@ -692,6 +697,7 @@ UI_TR = {
     "no_findings": "Bulgu yok",
     "more_findings": "Burada basılmayan {n} bulgu daha var; JSON ve HTML raporları hepsini listeler.",
     "quiz_link": "Bot dosyanız yok mu? 15 soruyu yanıtlayın, aynı raporu alın",
+    "editor_link": "Şablon düzenleyici: yazarken telefonu ve Meta tahminini görün",
     "summary_doc": "Meta belgelerinin özeti",
     "traffic": "Trafik",
     "disclaimer": (
@@ -847,6 +853,7 @@ UI_EN: dict[str, str] = {
     "no_findings": 'No findings',
     "more_findings": "{n} more findings are not printed here; the JSON and HTML reports list them all.",
     "quiz_link": "No bot file? Answer 15 questions and get the same report",
+    "editor_link": "Template editor: write it, see it on a phone and see Meta's likely review as you type",
     "summary_doc": 'Summary of Meta docs',
     "traffic": 'Traffic read',
     "disclaimer": 'This is a reading of published policy, not a Meta decision. It cannot see your account, your quality rating or your template history. Not affiliated with or endorsed by Meta.',

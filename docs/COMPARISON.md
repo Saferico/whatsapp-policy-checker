@@ -40,6 +40,8 @@ accuracy are the vendors' own and were not verified.
 | Local law (GDPR, LGPD, India's DPDP) | Proof of consent, with the law quoted | GDPR opt-out and LGPD, per the page | No | No | No |
 | Meta's likely rejection code per template | Yes | Yes (`metaReasonCode`) | In the gated report | No | No |
 | Change review for a pull request | `wapc diff` and the Action's `base-ref` | CI gating, per the page | No | No | No |
+| Live editor with a phone preview | `/editor`: preview, forecast, findings and Meta-ready JSON as you type | No | A live counter and checks | Formatting checks in its editor | No |
+| Indian languages | Hindi copy rules | Language-agnostic rules | 15 language codes to pick; the page does not say what they change | No | No |
 | For owners with no spec | `wapc quiz` and `/quiz`: 15 questions, then the full report with clauses | No | Paste one template | No | Yes, 7 questions, a risk level |
 | Runs offline, nothing uploaded | Yes | No | No | No | No |
 

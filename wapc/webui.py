@@ -127,7 +127,28 @@ function severityColour(sev) {
   return {critical: 'var(--crit)', high: 'var(--high)', medium: 'var(--med)', low: 'var(--low)'}[sev] || 'var(--muted)';
 }
 
+function renderHealth(data) {
+  const out = $('out');
+  out.innerHTML = '';
+  const cards = el('div', 'cards');
+  [[data.account_state, 'account'], [data.messaging_limit || '-', 'limit'], [String(data.active.length), 'open']].forEach(([n, k]) => {
+    const card = el('div', 'kpi'); card.appendChild(el('div', 'n', n)); card.appendChild(el('div', 'k', k)); cards.appendChild(card);
+  });
+  out.appendChild(cards);
+  data.active.forEach((alert) => {
+    const box = el('div', 'card');
+    const title = el('div', 'label', alert.severity.toUpperCase() + ' · ' + (alert.at || ''));
+    title.style.color = severityColour(alert.severity);
+    box.appendChild(title);
+    box.appendChild(el('div', '', alert.message));
+    box.appendChild(el('div', 'hint', alert.action));
+    out.appendChild(box);
+  });
+  if (!data.active.length) out.appendChild(el('div', 'card', 'Nothing open in this log.'));
+}
+
 function render(data) {
+  if (data.tool === 'wa-policy-check health') { renderHealth(data); return; }
   lastResult = data;
   const out = $('out');
   out.innerHTML = '';
@@ -305,6 +326,7 @@ def page(lang: str, sample: str) -> str:
   <h1>{i18n.ui('title', lang, 'WhatsApp policy check')}</h1>
   <p class="sub">{i18n.ui('disclaimer', lang)}</p>
   <p class="sub"><a href="/quiz?lang={lang}">{i18n.ui('quiz_link', lang)} &rarr;</a></p>
+  <p class="sub"><a href="/editor?lang={lang}">{i18n.ui('editor_link', lang)} &rarr;</a></p>
 
   <div class="card">
     <div class="label">{i18n.ui('paste', lang)}</div>

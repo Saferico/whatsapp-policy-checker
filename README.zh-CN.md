@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-349%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-365%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-52-2ea44f)
 
@@ -66,9 +66,11 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | 🧾 | **模板表格** | 含 `name`、`category`、`body` 及可选 `header`、`footer`、`buttons`、`examples` 列的 CSV（逗号、分号或制表符）会作为一组模板读取。 |
 | ⚖️ | **各地的同意法律** | 面向欧盟、欧洲经济区和英国、巴西或印度的营销中，没有记录的选择加入会被指出，并附上法律原文：GDPR 第 7(1) 条、LGPD 第 8 条第 2 款、DPDP 法第 6(10) 条。 |
 | 🔀 | **`wapc diff`** | 显示两个版本之间已修复、新增和仍未解决的问题，适合拉取请求；Action 中用 `base-ref`。预计会被拒的模板还会给出 Meta 最可能使用的拒绝代码。 |
+| ✍️ | **模板编辑器** | 网页界面的 `/editor`：边输入边在手机样式中预览，下方显示预测、Meta 可能归入的类别和拒绝代码、每个问题及修复、更安全的改写，以及可直接发送到 Meta `POST /<WABA_ID>/message_templates` 的 JSON。 |
+| 🇮🇳 | **印地语文案** | 文案规则也能读印地语：优惠、诈骗、威胁、索要银行卡或 Aadhaar、退订说明。报告仍使用七种语言。 |
 | 📈 | **质量模型** | 从流量日志看账号在往哪个方向走：质量、限额和驱动因素 —— 处处标明是模型，不是 Meta 的裁决。 |
 | 🖥️ | **四种输出** | 终端文本、JSON、用于 PR 评论的 Markdown、用于 GitHub 代码扫描的 SARIF，外加独立的 HTML 报告和 PDF。 |
-| 🧪 | **349 个测试** | 规则、引擎、PDF、流量、翻译、Web 界面，以及一个在 README 与代码的规则数不一致时失败的测试。 |
+| 🧪 | **365 个测试** | 规则、引擎、PDF、流量、翻译、Web 界面，以及一个在 README 与代码的规则数不一致时失败的测试。 |
 
 规则目录由规则生成，并有一个在该章节失去规则时失败的测试：[docs/rule-catalogue.md](docs/rule-catalogue.md)。
 
@@ -78,16 +80,16 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | 项目 | 数字 | 测量方法 |
 | --- | --- | --- |
-| 测试套件 | **349 个测试，10.1 秒** | `python3 -m unittest discover -s tests` 自己的计时 |
-| 检查示例机器人 | **99 毫秒**（5 次中位数） | `python3 -m wapc check samples/nile-home-bot.json`，墙钟时间，冷解释器 |
-| 扫描 webhook 日志 | **84 毫秒**（5 次中位数） | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF 报告 | **137 毫秒**，117,091 字节 | `--pdf`，墙钟时间；九页，含内嵌字体子集 |
+| 测试套件 | **365 个测试，14.6 秒** | `python3 -m unittest discover -s tests` 自己的计时 |
+| 检查示例机器人 | **140 毫秒**（5 次中位数） | `python3 -m wapc check samples/nile-home-bot.json`，墙钟时间，冷解释器 |
+| 扫描 webhook 日志 | **114 毫秒**（5 次中位数） | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF 报告 | **210 毫秒**，117,092 字节 | `--pdf`，墙钟时间；九页，含内嵌字体子集 |
 | 规则 | **52** —— 41 条文案规则和 11 条流量规则 | 由测试套件从 `wapc/rules.py` 与 `wapc/traffic_rules.py` 数出 |
 | 语言 | **7** | `wapc/i18n.py`；申诉信也说这七种 |
-| 代码量 | `wapc/` 中 **11,873 行** Python，3,183 行测试 | 分别 `wc -l` |
+| 代码量 | `wapc/` 中 **12,386 行** Python，3,366 行测试 | 分别 `wc -l` |
 | 运行时依赖 | **0** | `pyproject.toml` 的 `dependencies` 为空；没有 `pip install` 步骤 |
 
-机器：4 个 vCPU（Intel Xeon 2.10 GHz），15 GB 内存，Linux 6.18，Python 3.10.20。
+机器：4 个 vCPU（Intel Xeon 2.80 GHz），15 GB 内存，Linux 6.18，Python 3.10.20。
 
 ## 工作原理
 
@@ -103,6 +105,7 @@ flowchart TD
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
     wapc_diff_py["diff.py"]
+    wapc_editor_py["editor.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
     wapc_health_py["health.py"]
@@ -159,6 +162,12 @@ flowchart TD
   wapc_diff_py --> wapc_engine_py
   wapc_diff_py --> wapc_model_py
   wapc_diff_py --> wapc_traffic_py
+  wapc_editor_py --> wapc___init___py
+  wapc_editor_py --> wapc_engine_py
+  wapc_editor_py --> wapc_fixer_py
+  wapc_editor_py --> wapc_i18n_py
+  wapc_editor_py --> wapc_model_py
+  wapc_editor_py --> wapc_report_py
   wapc_engine_py --> wapc___init___py
   wapc_engine_py --> wapc_model_py
   wapc_engine_py --> wapc_policy_py
@@ -191,6 +200,7 @@ flowchart TD
   wapc_server_py --> wapc___init___py
   wapc_server_py --> wapc_appeal_py
   wapc_server_py --> wapc_bench_py
+  wapc_server_py --> wapc_editor_py
   wapc_server_py --> wapc_engine_py
   wapc_server_py --> wapc_fixer_py
   wapc_server_py --> wapc_health_py
@@ -235,6 +245,7 @@ wapc/
 ├── health.py       来自 Meta webhook 的账户和模板警报
 ├── quiz.py         把问卷转换成规格
 ├── diff.py         两次运行之间的变化
+├── editor.py       模板编辑器与手机预览
 ├── i18n.py         七种语言，各一个字典
 ├── server.py       本地 Web 界面
 └── catalogue.py    规则目录，由规则生成
@@ -269,7 +280,7 @@ wapc/
 ## 贡献
 
 ```bash
-python3 -m unittest discover -s tests -v   # 349 个测试，约 5 秒
+python3 -m unittest discover -s tests -v   # 365 个测试，约 15 秒
 python3 scripts/gen_catalogue.py           # 重写 docs/rule-catalogue.md
 ```
 

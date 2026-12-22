@@ -255,6 +255,7 @@ OPT_OUT_LINES = (
     "répondez stop", "envoyez stop", "pour vous désabonner", "responda stop", "envíe baja",
     "responda baixa", "envie sair", "antworten sie stopp", "zum abmelden", "dur yazın",
     "iptal yazın", "abonelikten çıkmak için",
+    "रोकने के लिए stop", "stop भेजें", "बंद करने के लिए", "अनसब्सक्राइब करने के लिए",
 )
 
 
@@ -458,6 +459,10 @@ def rule_opt_out(bot: Bot) -> list[Finding]:
         return findings
     if _has_opt_out(bot):
         return []
+    if bot.templates_only and not bot.flows:
+        # A template export or the editor holds no flows, so the tool cannot see how STOP is
+        # handled; the per-template stop-line rule judges what it can see.
+        return []
     return [
         Finding(
             rule_id="opt_out_missing",
@@ -614,6 +619,7 @@ CARD_ASKS = (
     "security code on the back", "full card details", "send your card",
     "send us your card", "share your card details", "bank account number", "iban",
     "your pin", "card details here", "enter your card", "رقم الكارت", "بيانات الكارت",
+    "कार्ड नंबर भेजें", "पूरा कार्ड नंबर", "सीवीवी", "एटीएम पिन",
 )
 
 ID_ASKS = (
@@ -621,6 +627,7 @@ ID_ASKS = (
     "passport number", "national id number", "id card photo", "your ssn",
     "social security number", "emirates id", "residence permit number",
     "صورة البطاقة", "رقم البطاقة",
+    "आधार नंबर भेजें", "आधार कार्ड की फोटो", "पैन कार्ड की फोटो", "पासपोर्ट नंबर",
 )
 
 PAYMENT_FIX = (
@@ -641,7 +648,8 @@ ID_FIX = (
 # Security number) is OK." A request that says it wants only the last digits is not a finding.
 PARTIAL_ID = re.compile(
     r"(?:last|final)\s+(?:4|four|3|three|2|two)\b|\b(?:4|four)\s+(?:last|final)\b"
-    r"|آخر\s+(?:4|٤|أربع|اربع|3|٣|ثلاث)|(?:derniers|últimos|ultimos|letzten|son)\s+(?:4|3|quatre|cuatro|quatro|vier|dört)",
+    r"|آخر\s+(?:4|٤|أربع|اربع|3|٣|ثلاث)|(?:derniers|últimos|ultimos|letzten|son)\s+(?:4|3|quatre|cuatro|quatro|vier|dört)"
+    r"|(?:आखिरी|आख़िरी|अंतिम)\s+(?:4|चार|3|तीन)|(?:4|चार)\s+अंक",
     re.IGNORECASE,
 )
 

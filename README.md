@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-349%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-365%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-52-2ea44f)
 
@@ -68,9 +68,11 @@ Full size: [the web UI](docs/screenshot-wizard.png) · [the report](docs/screens
 | 🧾 | **Template sheets** | A CSV (comma, semicolon or tab) with `name`, `category`, `body` and optional `header`, `footer`, `buttons`, `examples` columns is read as a template set: the whole library in one run, from the sheet a team already keeps. |
 | ⚖️ | **Local consent law** | For marketing to the EU, EEA and UK, Brazil or India, an opt-in with no record is flagged with the law's own words: GDPR Article 7(1), LGPD Art. 8 §2, DPDP Act section 6(10). |
 | 🔀 | **`wapc diff`** | Fixed, new and still-open findings between two versions of a spec, a sheet or a log, for a pull request. The Action shows it in the job summary with `base-ref`. Each failing template also names the rejection code Meta would most likely give. |
+| ✍️ | **The template editor** | `/editor` in the web UI: write a template and see it on a phone as you type, with WhatsApp's bold, italics and sample values filled in. Under the phone: the forecast, the category Meta will likely file it under, the likely rejection code, each finding with its fix, a safer rewrite, and the exact JSON for Meta's `POST /<WABA_ID>/message_templates`. |
+| 🇮🇳 | **Hindi copy** | The copy rules also read Hindi: offers, scams, threats, card and Aadhaar requests, stop lines. The reports stay in the seven languages above. |
 | 📈 | **A quality model** | From a traffic log: which way the account is moving, quality, limit and drivers — labelled everywhere as a model, not a Meta verdict. |
 | 🖥️ | **Four outputs** | Text for a terminal, JSON, Markdown for a PR comment, SARIF for GitHub code scanning, plus a standalone HTML report and a PDF. |
-| 🧪 | **349 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
+| 🧪 | **365 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
 
 The rule catalogue, generated from the rules with a test that fails when a section loses one: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -80,16 +82,16 @@ Every number below was measured on this tree, on the machine named under the tab
 
 | What | Number | How it was measured |
 | --- | --- | --- |
-| Test suite | **349 tests, 10.1 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
-| Check the sample bot | **99 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
-| Scan a webhook log | **84 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF report | **137 ms**, 117,091 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
+| Test suite | **365 tests, 14.6 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
+| Check the sample bot | **140 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
+| Scan a webhook log | **114 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF report | **210 ms**, 117,092 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
 | Rules | **52** — 41 copy rules and 11 traffic rules | counted from `wapc/rules.py` and `wapc/traffic_rules.py` by the test suite |
 | Languages | **7** | `wapc/i18n.py`; the appeal letter speaks the same seven |
-| Code | **11,873 lines** of Python in `wapc/`, 3,183 lines of tests | `wc -l` over each |
+| Code | **12,386 lines** of Python in `wapc/`, 3,366 lines of tests | `wc -l` over each |
 | Runtime dependencies | **0** | `pyproject.toml` has an empty `dependencies` list; there is no `pip install` step |
 
-Machine: four vCPUs on an Intel Xeon at 2.10 GHz, 15 GB RAM, Linux 6.18, Python 3.10.20.
+Machine: four vCPUs on an Intel Xeon at 2.80 GHz, 15 GB RAM, Linux 6.18, Python 3.10.20.
 
 ## How it works
 
@@ -105,6 +107,7 @@ flowchart TD
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
     wapc_diff_py["diff.py"]
+    wapc_editor_py["editor.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
     wapc_health_py["health.py"]
@@ -161,6 +164,12 @@ flowchart TD
   wapc_diff_py --> wapc_engine_py
   wapc_diff_py --> wapc_model_py
   wapc_diff_py --> wapc_traffic_py
+  wapc_editor_py --> wapc___init___py
+  wapc_editor_py --> wapc_engine_py
+  wapc_editor_py --> wapc_fixer_py
+  wapc_editor_py --> wapc_i18n_py
+  wapc_editor_py --> wapc_model_py
+  wapc_editor_py --> wapc_report_py
   wapc_engine_py --> wapc___init___py
   wapc_engine_py --> wapc_model_py
   wapc_engine_py --> wapc_policy_py
@@ -193,6 +202,7 @@ flowchart TD
   wapc_server_py --> wapc___init___py
   wapc_server_py --> wapc_appeal_py
   wapc_server_py --> wapc_bench_py
+  wapc_server_py --> wapc_editor_py
   wapc_server_py --> wapc_engine_py
   wapc_server_py --> wapc_fixer_py
   wapc_server_py --> wapc_health_py
@@ -237,6 +247,7 @@ wapc/
 ├── health.py       account and template alerts from Meta's webhooks
 ├── quiz.py         the questionnaire, turned into a spec
 ├── diff.py         what changed between two runs
+├── editor.py       the template editor and its phone preview
 ├── i18n.py         the seven languages, one dictionary each
 ├── server.py       the local web UI
 └── catalogue.py    the rule catalogue, generated from the rules
@@ -271,7 +282,7 @@ A longer guide — quickstart, a worked example, the FAQ and troubleshooting —
 ## Contributing
 
 ```bash
-python3 -m unittest discover -s tests -v   # 349 tests, about 10 seconds
+python3 -m unittest discover -s tests -v   # 365 tests, about 15 seconds
 python3 scripts/gen_catalogue.py           # rewrites docs/rule-catalogue.md
 ```
 

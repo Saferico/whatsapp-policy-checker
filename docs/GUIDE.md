@@ -86,6 +86,13 @@ and what is still open. Either side can also be a sheet, a log, or a result save
 `--fail-on high` to fail a pull request that adds a high finding, or set `base-ref` on the Action (with
 `fetch-depth: 0` on the checkout) to get the same list in the job summary.
 
+**Writing a new template:** open `/editor` on the local server (`python3 -m wapc serve`). Type the template and
+watch it on the phone; the panel under it updates as you type. When it says pass, press "Copy Meta JSON" and send
+that body to `POST /<WABA_ID>/message_templates` yourself.
+
+**Fixing a sheet:** `python3 -m wapc fix templates.csv > fixed.csv` writes the sheet back with what can be fixed
+safely, and lists on the terminal what only you can change.
+
 **How right is the forecast:** `python3 -m wapc bench templates.json` on your own export. See
 [BENCHMARK.md](BENCHMARK.md).
 

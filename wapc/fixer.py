@@ -59,7 +59,7 @@ def _renumber(text: str, mapping: dict[str, str]) -> str:
     return tpl.VAR.sub(lambda m: "{{" + mapping.get(m.group(1).strip(), m.group(1).strip()) + "}}", text)
 
 
-def _fix_variables(body: str) -> tuple[str, list[str]]:
+def _fix_variables(body: str, authentication: bool = False) -> tuple[str, list[str]]:
     notes: list[str] = []
     names = tpl.variables(body)
     if names and all(n.isdigit() for n in names):
@@ -72,7 +72,8 @@ def _fix_variables(body: str) -> tuple[str, list[str]]:
             body = _renumber(body, mapping)
             notes.append("renumbered placeholders to run {{1}}, {{2}}... in order")
     stripped = body.strip()
-    if stripped and tpl.VAR.match(stripped):
+    # Meta's own authentication text opens with the code placeholder; leave it as it is.
+    if stripped and tpl.VAR.match(stripped) and not authentication:
         greeting = "أهلا" if _is_arabic(stripped) else "Hi"
         body = f"{greeting} {stripped}"
         notes.append(f'added "{greeting}" so the body does not open with a placeholder')
@@ -135,7 +136,8 @@ def _fix_templates(spec: dict[str, Any], out: FixResult) -> None:
             label = f'template "{entry["name"]}"'
 
         body, component = _body_of(entry)
-        new_body, notes = _fix_variables(body)
+        new_body, notes = _fix_variables(
+            body, authentication=str(entry.get("category") or "").strip().lower() == "authentication")
         if new_body != body:
             _set_body(entry, component, new_body)
             out.changes.extend(f"{label}: {note}" for note in notes)

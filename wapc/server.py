@@ -14,6 +14,8 @@ Endpoints:
   POST /api/bench   {"export": <template export>, "events": <webhook log, optional>}
                     -> how often the forecast matched Meta's own decisions
   POST /api/health  a webhook log -> open restrictions, bans, paused or red templates
+  GET  /editor      the template editor: phone preview, live forecast, Meta-ready JSON
+  POST /api/editor  {"fields": {...}, "lang": ".."} -> what the editor shows
   GET  /quiz        the questionnaire, for owners with no spec (POST /quiz -> report page)
   GET  /api/quiz    the questions; POST {"answers": {...}} -> JSON result and the spec built
   GET  /api/rules   every rule and its clause
@@ -291,6 +293,26 @@ def parse_spec(text: str) -> tuple[model.Bot, object]:
     return model.Bot.from_text(stripped, source="pasted message copy"), None
 
 
+def _health_or_none(text: str):
+    """The account-health reading of a log that holds account events and no messages."""
+    from . import health as health_mod
+
+    try:
+        return health_mod.run(text, source="pasted log")
+    except health_mod.HealthError:
+        return None
+
+
+def health_page(result) -> str:
+    from . import health as health_mod
+
+    body = html.escape(health_mod.to_text(result))
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
+            f'content="width=device-width, initial-scale=1"><title>wa-policy-check: account health</title>'
+            f'<style>{FORM_CSS}</style></head><body><div class="wrap"><pre style="white-space:pre-wrap">{body}'
+            f'</pre><p><a href="/">&larr; back</a></p></div></body></html>')
+
+
 def check_spec(text: str, lang: str = "en") -> str:
     """Turn pasted text into a report page. Raises model.SpecError on bad input.
 
@@ -300,6 +322,9 @@ def check_spec(text: str, lang: str = "en") -> str:
         try:
             log = traffic.loads(text, source="pasted log")
         except traffic.TrafficError as exc:
+            health_result = _health_or_none(text)
+            if health_result is not None:
+                return health_page(health_result)
             raise model.SpecError(str(exc)) from exc
         return report.to_html(engine.check_traffic(log), lang=lang)
     bot, _ = parse_spec(text)
@@ -371,6 +396,10 @@ class Handler(BaseHTTPRequestHandler):
         lang = _lang(parse_qs(url.query).get("lang", ["en"])[0])
         if url.path in {"/", "/index.html"}:
             self._send(200, webui.page(lang, _sample_text()))
+        elif url.path == "/editor":
+            from . import editor
+
+            self._send(200, editor.page(lang))
         elif url.path == "/quiz":
             self._send(200, quiz_page(lang))
         elif url.path == "/api/quiz":
@@ -402,7 +431,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self) -> None:
         path = urlsplit(self.path).path
-        if path not in {"/check", "/api/check", "/api/fix", "/api/pdf", "/api/appeal", "/api/bench", "/api/health", "/quiz", "/api/quiz"}:
+        if path not in {"/check", "/api/check", "/api/fix", "/api/pdf", "/api/appeal", "/api/bench", "/api/health", "/quiz", "/api/quiz", "/api/editor"}:
             self._send(404, "not found", content_type="text/plain; charset=utf-8")
             return
         raw = self._read_body()
@@ -494,6 +523,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/bench":
             self._bench(payload)
             return
+        if path == "/api/editor":
+            from . import editor
+
+            fields = payload.get("fields") if isinstance(payload, dict) else None
+            try:
+                self._json(200, editor.review(fields, _lang(str(payload.get("lang") or "en"))))
+            except model.SpecError as exc:
+                self._json(400, {"error": str(exc)})
+            return
         if path == "/api/quiz":
             from . import quiz as quiz_mod
 
@@ -528,6 +566,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 log = traffic.loads(log_text, source="api")
             except traffic.TrafficError as exc:
+                health_result = _health_or_none(log_text)
+                if health_result is not None and path != "/api/fix":
+                    self._json(200, health_result.to_dict())
+                    return
                 self._json(400, {"error": str(exc)})
                 return
             self._json(200, _localised(engine.check_traffic(log, ignore=ignore_list).to_dict(), payload))

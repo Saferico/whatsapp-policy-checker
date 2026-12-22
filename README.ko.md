@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-349%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-365%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-52-2ea44f)
 
@@ -66,9 +66,11 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 | 🧾 | **템플릿 시트** | `name`, `category`, `body`와 선택 열 `header`, `footer`, `buttons`, `examples`가 있는 CSV(쉼표, 세미콜론, 탭)를 템플릿 묶음으로 읽습니다. |
 | ⚖️ | **각국의 동의 법** | EU·EEA·영국, 브라질, 인도 대상 마케팅에서 기록 없는 옵트인을 법 조문과 함께 지적합니다: GDPR 제7조 1항, LGPD 제8조 2항, DPDP법 제6조 10항. |
 | 🔀 | **`wapc diff`** | 두 버전 사이에 고쳐진, 새로 생긴, 아직 남은 지적을 풀 리퀘스트용으로 보여 줍니다. Action에서는 `base-ref`로 씁니다. 거절이 예상되는 템플릿에는 Meta가 줄 법한 거절 코드도 표시합니다. |
+| ✍️ | **템플릿 편집기** | 웹 UI의 `/editor`: 입력하는 동안 휴대폰 화면으로 보이고, 그 아래에 예측, Meta가 매길 법한 카테고리와 거절 코드, 지적과 수정, 더 안전한 다시 쓰기, Meta의 `POST /<WABA_ID>/message_templates`에 그대로 보낼 JSON이 나옵니다. |
+| 🇮🇳 | **힌디어 문구** | 문구 규칙이 힌디어도 읽습니다: 혜택, 사기, 협박, 카드 번호나 Aadhaar 요구, 수신 거부 안내. 보고서는 일곱 언어 그대로입니다. |
 | 📈 | **품질 모델** | 트래픽 로그에서: 계정이 어느 쪽으로 움직이는지, 품질, 한도, 요인. 어디서나 모델이라고 표시하고 Meta의 판정이라고 쓰지 않습니다. |
 | 🖥️ | **네 가지 출력** | 터미널 텍스트, JSON, PR 코멘트용 Markdown, GitHub 코드 스캔용 SARIF, 그리고 독립 HTML 보고서와 PDF. |
-| 🧪 | **349개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
+| 🧪 | **365개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
 
 규칙 카탈로그는 규칙에서 생성되며, 어떤 절이 규칙을 잃으면 실패하는 테스트가 있습니다: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -78,16 +80,16 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 
 | 항목 | 수치 | 측정 방법 |
 | --- | --- | --- |
-| 테스트 묶음 | **349개 테스트, 10.1초** | `python3 -m unittest discover -s tests` 자체 측정 |
-| 예제 봇 검사 | **99 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
-| webhook 로그 스캔 | **84 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF 보고서 | **137 ms**, 117,091바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
+| 테스트 묶음 | **365개 테스트, 14.6초** | `python3 -m unittest discover -s tests` 자체 측정 |
+| 예제 봇 검사 | **140 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
+| webhook 로그 스캔 | **114 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF 보고서 | **210 ms**, 117,092바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
 | 규칙 | **52** — 문구 규칙 41, 트래픽 규칙 11 | 테스트 묶음이 `wapc/rules.py`와 `wapc/traffic_rules.py`에서 셈 |
 | 언어 | **7** | `wapc/i18n.py`. 이의 제기 편지도 같은 일곱 언어 |
-| 코드 | `wapc/`에 **11,873줄** 파이썬, 테스트 3,183줄 | 각각 `wc -l` |
+| 코드 | `wapc/`에 **12,386줄** 파이썬, 테스트 3,366줄 | 각각 `wc -l` |
 | 실행 시 의존성 | **0** | `pyproject.toml`의 `dependencies`가 비어 있음. `pip install` 단계 없음 |
 
-기계: Intel Xeon 2.10 GHz 4 vCPU, 메모리 15 GB, Linux 6.18, Python 3.10.20.
+기계: Intel Xeon 2.80 GHz 4 vCPU, 메모리 15 GB, Linux 6.18, Python 3.10.20.
 
 ## 동작 방식
 
@@ -103,6 +105,7 @@ flowchart TD
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
     wapc_diff_py["diff.py"]
+    wapc_editor_py["editor.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
     wapc_health_py["health.py"]
@@ -159,6 +162,12 @@ flowchart TD
   wapc_diff_py --> wapc_engine_py
   wapc_diff_py --> wapc_model_py
   wapc_diff_py --> wapc_traffic_py
+  wapc_editor_py --> wapc___init___py
+  wapc_editor_py --> wapc_engine_py
+  wapc_editor_py --> wapc_fixer_py
+  wapc_editor_py --> wapc_i18n_py
+  wapc_editor_py --> wapc_model_py
+  wapc_editor_py --> wapc_report_py
   wapc_engine_py --> wapc___init___py
   wapc_engine_py --> wapc_model_py
   wapc_engine_py --> wapc_policy_py
@@ -191,6 +200,7 @@ flowchart TD
   wapc_server_py --> wapc___init___py
   wapc_server_py --> wapc_appeal_py
   wapc_server_py --> wapc_bench_py
+  wapc_server_py --> wapc_editor_py
   wapc_server_py --> wapc_engine_py
   wapc_server_py --> wapc_fixer_py
   wapc_server_py --> wapc_health_py
@@ -235,6 +245,7 @@ wapc/
 ├── health.py       Meta 웹훅에서 나오는 계정과 템플릿 경고
 ├── quiz.py         질문지를 명세로 변환
 ├── diff.py         두 실행 사이의 변화
+├── editor.py       템플릿 편집기와 휴대폰 미리보기
 ├── i18n.py         일곱 언어, 언어마다 사전 하나
 ├── server.py       로컬 웹 UI
 └── catalogue.py    규칙 카탈로그, 규칙에서 생성
@@ -269,7 +280,7 @@ wapc/
 ## 기여
 
 ```bash
-python3 -m unittest discover -s tests -v   # 349개 테스트, 약 10초
+python3 -m unittest discover -s tests -v   # 365개 테스트, 약 15초
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md를 다시 씀
 ```
 

@@ -345,8 +345,9 @@ def _fix(args: argparse.Namespace) -> int:
         print("error: fix works on a bot spec or template JSON; use `wapc scan` for a message log",
               file=sys.stderr)
         return 2
+    sheet = model.looks_like_template_csv(raw)
     try:
-        spec = json.loads(raw)
+        spec = model.templates_from_csv(raw) if sheet else json.loads(raw)
         result = fixer.fix(spec)
     except json.JSONDecodeError as exc:
         print(f"error: fix needs a JSON spec: {exc.msg} at line {exc.lineno}", file=sys.stderr)
@@ -355,7 +356,8 @@ def _fix(args: argparse.Namespace) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    fixed = json.dumps(result.spec, indent=2, ensure_ascii=False) + "\n"
+    # A sheet goes back as a sheet, so it can be opened in the spreadsheet it came from.
+    fixed = model.templates_to_csv(result.spec) if sheet else json.dumps(result.spec, indent=2, ensure_ascii=False) + "\n"
     if args.output:
         Path(args.output).write_text(fixed, encoding="utf-8")
     log = sys.stderr if not args.output and not args.json else sys.stdout
@@ -374,9 +376,6 @@ def _fix(args: argparse.Namespace) -> int:
             print(f"fixed spec written to {args.output}", file=log)
     return 0
 
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 def _bench(args: argparse.Namespace) -> int:
@@ -462,3 +461,6 @@ def _diff(args: argparse.Namespace) -> int:
             return 1
     return 0
 
+
+if __name__ == "__main__":
+    raise SystemExit(main())

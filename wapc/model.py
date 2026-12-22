@@ -472,6 +472,31 @@ def templates_from_csv(text: str) -> dict[str, Any]:
         raise SpecError(f"the template sheet could not be read as CSV: {exc}") from exc
 
 
+def templates_to_csv(spec: dict[str, Any]) -> str:
+    """The template set as a sheet, in the columns templates_from_csv reads."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["name", "language", "category", "header", "body", "footer", "buttons", "examples"])
+    for raw in spec.get("templates") or []:
+        if not isinstance(raw, dict):
+            continue
+        template = _parse_template(raw, 0)
+        buttons = []
+        for button in template.buttons:
+            if button.type == "url" and button.url:
+                buttons.append(f"{button.text}={button.url}")
+            elif button.type == "phone_number" and button.phone_number:
+                buttons.append(f"{button.text}={button.phone_number}")
+            elif button.type in {"copy_code", "otp"}:
+                buttons.append(f"{button.text or 'Copy code'}=copy_code")
+            else:
+                buttons.append(button.text)
+        writer.writerow([template.name, template.language, template.category, template.header,
+                         template.body.replace("\n", "\\n"), template.footer, " | ".join(buttons),
+                         "|".join(template.examples)])
+    return out.getvalue()
+
+
 def _templates_from_csv(text: str) -> dict[str, Any]:
     """CSV, semicolon or tab separated: one template per row, the columns named as a team keeps them.
 
