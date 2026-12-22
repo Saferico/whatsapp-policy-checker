@@ -64,7 +64,7 @@ python3 -m wapc check /tmp/fixed.json
 
 ## Three more commands
 
-**No spec yet:** `python3 -m wapc quiz` asks 14 plain questions (add `--lang ar` for Arabic) and runs the full rule
+**No spec yet:** `python3 -m wapc quiz` asks 15 plain questions (add `--lang ar`, `fr`, `es`, `pt`, `de` or `tr` for another language) and runs the full rule
 set on the answers. `--answers answers.json` skips the questions, `--save-spec spec.json` keeps the spec it built so
 you can edit it and use `wapc check` from then on. The web UI has the same questions at `/quiz`.
 
@@ -74,6 +74,17 @@ category move Meta has announced, a lower messaging limit, an alert such as a lo
 webhook to `account_update`, `account_alerts`, `message_template_status_update`, `message_template_quality_update`,
 `template_category_update` and `phone_number_quality_update`. It exits 1 when something critical is open
 (`--fail-on high` to be stricter), so a cron job can mail you.
+
+**A sheet of templates:** `python3 -m wapc check templates.csv` reads one template per row. Columns: `name`,
+`category`, `body`, and if you have them `language`, `header`, `footer`, `buttons` and `examples`. Separate buttons
+and examples with `|`; write a link button as `Track order=https://...`, a phone button as `Call us=+1...`, and a
+copy-code button as `Copy code`. Commas, semicolons and tabs all work, so a sheet saved from Excel or Google Sheets
+reads as it is. See `samples/templates.csv`.
+
+**What a change did:** `python3 -m wapc diff before.json after.json` lists what the change fixed, what it added
+and what is still open. Either side can also be a sheet, a log, or a result saved with `check --json`. Add
+`--fail-on high` to fail a pull request that adds a high finding, or set `base-ref` on the Action (with
+`fetch-depth: 0` on the checkout) to get the same list in the job summary.
 
 **How right is the forecast:** `python3 -m wapc bench templates.json` on your own export. See
 [BENCHMARK.md](BENCHMARK.md).
@@ -89,8 +100,8 @@ No. Only Meta approves templates and only Meta restricts numbers. This is a read
 **Why is the quoted clause in English when the report is in Arabic?**
 Because that is the text you have to answer to. The tool's own words are translated into all seven languages; the policy text is quoted as published.
 
-**What are the 50 rules?**
-39 on the copy and the spec, 11 on real traffic logs. [rule-catalogue.md](rule-catalogue.md) lists every one by policy section with its quote and link, and a test fails when a section loses its rule.
+**What are the 52 rules?**
+41 on the copy and the spec, 11 on real traffic logs. [rule-catalogue.md](rule-catalogue.md) lists every one by policy section with its quote and link, and a test fails when a section loses its rule.
 
 **What does the 0-100 score mean?**
 It is a summary of the findings, weighted by severity, so you can track progress between runs. It is not a Meta rating and it does not predict a ban.

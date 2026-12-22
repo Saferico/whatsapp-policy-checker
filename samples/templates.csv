@@ -1,0 +1,6 @@
+name,language,category,header,body,footer,buttons,examples
+order_shipped,en,utility,,"Hi {{1}}, your order {{2}} from Nile Home has shipped and arrives on {{3}}.",,Track order=https://nilehome.example/track,Mona|1042|Thursday
+spring_sale,en,utility,Spring sale,"Hi {{1}}, enjoy 30% off every sofa this weekend only. Shop now!",Reply STOP to opt out,Shop now=https://bit.ly/nile-sale,Mona
+payment_due,en,utility,,"Your payment of {{1}} is overdue. Pay today or we will take legal action against you.",,,EGP 1200
+login_code,en,authentication,,"{{1}} is your verification code. For your security, do not share this code.",,Copy code,483920
+welcome_ar,ar,marketing,,"أهلًا {{1}}، وصلت تشكيلة الشتا الجديدة في Nile Home. ابعت STOP لو مش عايز رسايلنا.",,,منى

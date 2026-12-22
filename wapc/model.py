@@ -11,6 +11,9 @@ file you give it.
 
 from __future__ import annotations
 
+import csv
+import io
+
 import json
 import re
 from dataclasses import dataclass, field
@@ -56,6 +59,7 @@ class Flow:
     audience_size: int | None = None
     opt_in_collected: bool | None = None
     opt_in_scope: tuple[str, ...] = ()
+    opt_in_record: str = ""  # where the proof of each opt-in is kept, when the spec says
     keywords: tuple[str, ...] = ()
     nodes: list[Node] = field(default_factory=list)
 
@@ -313,6 +317,12 @@ def _parse_flow(raw: Any, index: int) -> Flow:
     keywords = _str_list(raw.get("keywords"))
 
     collected = _as_bool(opt_in.get("collected"))
+    record = ""
+    for key in ("record", "records", "proof", "evidence", "logged", "log", "stored", "timestamp", "collected_at"):
+        value = opt_in.get(key)
+        if value not in (None, "", False, [], {}):
+            record = str(value)[:200]
+            break
     return Flow(
         id=flow_id,
         name=str(raw.get("name") or flow_id),
@@ -321,6 +331,7 @@ def _parse_flow(raw: Any, index: int) -> Flow:
         audience_size=audience_size,
         opt_in_collected=collected,
         opt_in_scope=tuple(str(item) for item in scope),
+        opt_in_record=record,
         keywords=tuple(str(item) for item in keywords),
         nodes=nodes,
     )
@@ -423,6 +434,106 @@ def _flatten_examples(value: Any) -> list[str]:
             out.extend(_flatten_examples(item))
         return out
     return [str(value)]
+
+
+TEMPLATE_CSV_COLUMNS = {
+    "name": ("name", "template", "template_name", "element_name"),
+    "language": ("language", "lang", "locale"),
+    "category": ("category", "type"),
+    "header": ("header", "header_text", "title"),
+    "body": ("body", "body_text", "text", "message", "content"),
+    "footer": ("footer", "footer_text"),
+    "buttons": ("buttons", "button", "buttons_text", "cta"),
+    "examples": ("examples", "example", "samples", "sample_values", "variables"),
+    "status": ("status",),
+    "rejected_reason": ("rejected_reason", "reason", "rejection_reason"),
+    "previous_category": ("previous_category", "submitted_category"),
+}
+
+
+def looks_like_template_csv(text: str) -> bool:
+    """A sheet of templates: a header row with a body column and a name column."""
+    stripped = (text or "").lstrip("\ufeff").lstrip()
+    if not stripped or stripped[:1] in "{[":
+        return False
+    first = stripped.splitlines()[0]
+    delimiter = ";" if first.count(";") > first.count(",") else ("\t" if "\t" in first else ",")
+    try:
+        cells = {cell.strip().strip('"').lower() for cell in next(csv.reader([first], delimiter=delimiter))}
+    except (csv.Error, StopIteration):
+        return False
+    return bool(cells & set(TEMPLATE_CSV_COLUMNS["body"])) and bool(cells & set(TEMPLATE_CSV_COLUMNS["name"]))
+
+
+def templates_from_csv(text: str) -> dict[str, Any]:
+    try:
+        return _templates_from_csv(text)
+    except csv.Error as exc:
+        raise SpecError(f"the template sheet could not be read as CSV: {exc}") from exc
+
+
+def _templates_from_csv(text: str) -> dict[str, Any]:
+    """CSV, semicolon or tab separated: one template per row, the columns named as a team keeps them.
+
+    Buttons are separated by "|" ("Track order | Talk to us"); a cell that starts with http is a URL
+    button, one that starts with + a phone button, anything else a quick reply. Examples are
+    separated by "|" too, in placeholder order."""
+    stripped = text.lstrip("\ufeff")
+    first = stripped.lstrip().splitlines()[0] if stripped.strip() else ""
+    delimiter = ";" if first.count(";") > first.count(",") else ("\t" if "\t" in first else ",")
+    reader = csv.DictReader(io.StringIO(stripped.lstrip()), delimiter=delimiter)
+    if not reader.fieldnames:
+        raise SpecError("the CSV has no header row")
+    lookup = {}
+    for name in reader.fieldnames:
+        key = str(name or "").strip().lower()
+        for field_name, aliases in TEMPLATE_CSV_COLUMNS.items():
+            if key in aliases and field_name not in lookup:
+                lookup[field_name] = name
+    templates = []
+    for number, row in enumerate(reader, start=2):
+        if number > 5001:
+            raise SpecError("the CSV has more than 5,000 templates; split it")
+        def cell(field_name: str) -> str:
+            column = lookup.get(field_name)
+            return str(row.get(column) or "").strip() if column else ""
+        body = cell("body")
+        if not body and not cell("name"):
+            continue
+        record: dict[str, Any] = {
+            "name": cell("name") or f"row_{number}",
+            "language": cell("language") or "en",
+            "category": cell("category").lower() or "marketing",
+            "body": body.replace("\\n", "\n"),
+        }
+        for optional in ("header", "footer", "status", "rejected_reason", "previous_category"):
+            if cell(optional):
+                record[optional] = cell(optional)
+        buttons = []
+        for label in (part.strip() for part in cell("buttons").split("|")):
+            if not label:
+                continue
+            target = ""
+            if "=" in label:
+                label, target = (piece.strip() for piece in label.split("=", 1))
+            if target.lower() in {"otp", "copy_code", "copy code"} or (
+                    not target and label.lower() in {"copy code", "copy", "نسخ الكود", "انسخ الكود"}):
+                buttons.append({"type": "copy_code", "text": label})
+            elif target.lower().startswith("http"):
+                buttons.append({"type": "url", "text": label, "url": target})
+            elif target.startswith("+"):
+                buttons.append({"type": "phone_number", "text": label, "phone_number": target})
+            else:
+                buttons.append({"type": "quick_reply", "text": label})
+        if buttons:
+            record["buttons"] = buttons
+        examples = [part.strip() for part in cell("examples").split("|") if part.strip()]
+        if examples:
+            record["examples"] = examples
+        templates.append(record)
+    if not templates:
+        raise SpecError("the CSV has a header row but no templates")
+    return {"templates": templates, "_from_csv": True}
 
 
 def _parse_template(raw: dict[str, Any], index: int) -> Template:

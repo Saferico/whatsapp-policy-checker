@@ -3,7 +3,27 @@
 
 Every version below is on `main`, with the tests that cover it.
 
-**Version note (22 December 2026):** `pyproject.toml` declares `1.2.0`, which covers the 1.1, 1.1.1 and 1.2.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+**Version note (22 December 2026):** `pyproject.toml` declares `1.3.0`, which covers the 1.1 to 1.3.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+
+## 1.3.0
+
+- New rule `threatening_content`: copy that threatens legal action or public shaming, in all seven languages.
+  Meta's template review names both as reasons to reject.
+- New rule `consent_proof`: marketing to the EU, EEA and UK, Brazil or India with an opt-in and no record of it,
+  quoting GDPR Article 7(1), LGPD Art. 8 § 2 and the DPDP Act section 6(10). `opt_in.record` in the spec says
+  where the proof is kept. 52 rules now: 41 on the copy and the spec, 11 on traffic.
+- Partial identifiers: asking for the last four digits of a card or an ID is no longer flagged, as Meta's review
+  page allows it.
+- Each template the forecast fails names the rejection code Meta would most likely give (`INVALID_FORMAT`, `SCAM`,
+  `ABUSIVE_CONTENT`, `INCORRECT_CATEGORY`), and `wapc bench` scores that code against Meta's own.
+- Template sheets: a CSV, semicolon or tab file with one template per row is read as a template set, by `check`,
+  the web UI and `bench`.
+- `wapc diff`: fixed, new and still-open findings between two versions; `--fail-on` for CI, and a `base-ref` input
+  on the Action that puts the diff in the job summary.
+- The questionnaire is in all seven languages, on the CLI and at `/quiz`.
+- Authentication templates: Meta's own "{{1}} is your verification code" text is no longer called a dangling
+  parameter. Arabic "ابعت STOP" style lines count as a stop instruction.
+- A send-log CSV is told from a template sheet by whole column names ("buttons" no longer reads as "ts" and "to").
 
 ## 1.2.0
 
@@ -17,7 +37,7 @@ Every version below is on `main`, with the tests that cover it.
   what is open now: restrictions with their end date, bans and reinstatements, violations, paused, disabled or red
   templates, announced category moves, a lower messaging limit, and Meta's alerts. Exits 1 on an open critical
   alert for cron. `POST /api/health` takes the log as is.
-- `wapc quiz` and `/quiz` in the web UI: 14 plain questions in English or Arabic for an owner with no spec. The
+- `wapc quiz` and `/quiz` in the web UI: 15 plain questions in English or Arabic for an owner with no spec. The
   answers become a spec and the full rule set runs on it; `--save-spec` keeps the spec. `GET/POST /api/quiz`.
 - Forecast recalibrated to Meta's behaviour: a utility template that sells is forecast as `warn` with a likely move
   to marketing, not as a rejection, because Meta re-files such templates and keeps them approved. Only findings

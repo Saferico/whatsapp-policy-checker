@@ -45,7 +45,7 @@ REASON_RULES = {
     "TAG_CONTENT_MISMATCH": {"template_purpose", "template_purpose_drift", "template_category",
                              "template_utility_specific"},
     "SCAM": {"deceptive_copy", "spam_fraud", "impersonation", "payment_data", "id_data", "template_links"},
-    "ABUSIVE_CONTENT": {"offensive_content", "discrimination", "deceptive_copy", "spam_fraud",
+    "ABUSIVE_CONTENT": {"offensive_content", "threatening_content", "discrimination", "deceptive_copy", "spam_fraud",
                         "prohibited_vertical", "commerce_prohibited", "political_use"},
 }
 
@@ -64,6 +64,7 @@ class Case:
     final_category: str
     predicted_verdict: str = ""
     predicted_category: str = ""
+    predicted_reason: str = ""
     rules: list[str] = field(default_factory=list)
 
     @property
@@ -164,6 +165,16 @@ class BenchResult:
                 row["matching_rule"] += 1
         return out
 
+    @property
+    def reason_cases(self) -> list[Case]:
+        """Rejections that were caught and for which Meta gave a reason code."""
+        return [c for c in self.cases if c.rejected and c.predicted_rejection and c.reason]
+
+    @property
+    def reason_accuracy(self) -> float | None:
+        cases = self.reason_cases
+        return self._ratio(sum(1 for c in cases if c.predicted_reason == c.reason), len(cases))
+
     def misses(self, limit: int = 20) -> list[Case]:
         return [c for c in self.cases if c.rejected and not c.predicted_rejection][:limit]
 
@@ -193,6 +204,7 @@ class BenchResult:
                 "recategorised_by_meta": len(self.recategorised),
                 "recategorised_caught": self.recategorised_caught,
             },
+            "reason_code": {"scored": len(self.reason_cases), "accuracy": self.reason_accuracy},
             "by_reason": self.by_reason(),
             "misses": [_case_dict(c) for c in self.misses()],
             "false_alarms": [_case_dict(c) for c in self.false_alarms()],
@@ -212,6 +224,7 @@ def _case_dict(case: Case) -> dict[str, Any]:
         "meta_outcome": case.outcome,
         "meta_reason": case.reason,
         "forecast": case.predicted_verdict,
+        "forecast_reason": case.predicted_reason,
         "rules": case.rules,
         "submitted_category": case.submitted_category,
         "final_category": case.final_category,
@@ -288,6 +301,11 @@ def parse(text: str) -> tuple[list[dict[str, Any]], dict[tuple[str, str], dict[s
     stripped = (text or "").strip().lstrip("\ufeff")
     if not stripped:
         raise BenchError("the file is empty")
+    if model.looks_like_template_csv(stripped):
+        try:
+            return _template_records(model.templates_from_csv(stripped)), {}
+        except model.SpecError as exc:
+            raise BenchError(str(exc)) from exc
     try:
         chunks = [json.loads(stripped)]
     except json.JSONDecodeError:
@@ -383,6 +401,7 @@ def run(text: str, source: str = "", extra_text: str | None = None) -> BenchResu
             final_category=final if outcome == "approved" else "",
             predicted_verdict=assessment.verdict,
             predicted_category=tpl.predicted_category(template),
+            predicted_reason=assessment.likely_reason,
             rules=rules,
         ))
     if not cases:
@@ -424,6 +443,11 @@ def to_text(result: BenchResult) -> str:
         lines.append(
             f"Category           {_pct(result.category_accuracy)} named the category Meta filed it under; "
             f"Meta moved {len(result.recategorised)}, the forecast saw {result.recategorised_caught} of those coming"
+        )
+    if result.reason_cases:
+        lines.append(
+            f"Reason code        {_pct(result.reason_accuracy)} of the caught rejections got Meta's own reason code "
+            f"({len(result.reason_cases)} with a code)"
         )
     reasons = result.by_reason()
     if reasons:

@@ -148,13 +148,38 @@ QUIZ_TEXT = {
                   "مفيش حاجة بتتحفظ.",
            "if": "بس لو جاوبت بنعم على سؤال إنك بتراسل الناس الأول.",
            "button": "اعرض التقرير", "spec": "شوف وصف البوت اللي اتعمل من إجاباتك"},
+    "fr": {"h1": "Pas encore de spec ? Répondez à ces questions",
+           "sub": "Chaque réponse devient une partie de la spec du bot, et toutes les règles s'appliquent : chaque "
+                  "remarque cite la clause et dit quoi changer. Rien n'est conservé.",
+           "if": "Seulement si vous avez répondu oui à la question sur les messages envoyés en premier.",
+           "button": "Voir mon rapport", "spec": "Voir la spec construite à partir de vos réponses"},
+    "es": {"h1": "¿Aún no tienes la especificación? Responde estas preguntas",
+           "sub": "Cada respuesta pasa a la especificación del bot y se aplican todas las reglas: cada hallazgo "
+                  "cita la cláusula y dice qué cambiar. No se guarda nada.",
+           "if": "Solo si respondiste que sí a la pregunta sobre escribir primero.",
+           "button": "Ver mi informe", "spec": "Ver la especificación creada con tus respuestas"},
+    "pt": {"h1": "Ainda sem especificação? Responda a estas perguntas",
+           "sub": "Cada resposta vira parte da especificação do bot e todas as regras são aplicadas: cada achado "
+                  "cita a cláusula e diz o que mudar. Nada é guardado.",
+           "if": "Só se você respondeu sim à pergunta sobre mandar mensagem primeiro.",
+           "button": "Ver meu relatório", "spec": "Ver a especificação criada com suas respostas"},
+    "de": {"h1": "Noch keine Spezifikation? Beantworten Sie diese Fragen",
+           "sub": "Jede Antwort wird Teil der Bot-Spezifikation, und alle Regeln laufen darauf: Jeder Befund "
+                  "zitiert die Klausel und sagt, was zu ändern ist. Nichts wird gespeichert.",
+           "if": "Nur wenn Sie die Frage zum Erstkontakt mit Ja beantwortet haben.",
+           "button": "Bericht anzeigen", "spec": "Die aus Ihren Antworten erstellte Spezifikation ansehen"},
+    "tr": {"h1": "Henüz bir tanım dosyanız yok mu? Bu soruları yanıtlayın",
+           "sub": "Her yanıt bot tanımının bir parçası olur ve tüm kurallar uygulanır: her bulgu maddeyi alıntılar "
+                  "ve neyin değişeceğini söyler. Hiçbir şey saklanmaz.",
+           "if": "Yalnızca önce siz yazıyor musunuz sorusuna evet dediyseniz.",
+           "button": "Raporumu göster", "spec": "Yanıtlarınızdan oluşturulan tanımı görün"},
 }
 
 
 def quiz_page(lang: str = "en", message: str = "") -> str:
     from . import quiz as quiz_mod
 
-    qlang = "ar" if lang == "ar" else "en"
+    qlang = lang if lang in QUIZ_TEXT else "en"
     words = QUIZ_TEXT[qlang]
     parts = []
     for question in quiz_mod.QUESTIONS:
@@ -201,7 +226,7 @@ def quiz_report(answers: dict, lang: str = "en") -> str:
     spec = quiz_mod.build_spec(answers)
     bot = model.Bot.from_dict(spec, source="questionnaire")
     page = report.to_html(engine.check(bot), lang=lang)
-    words = QUIZ_TEXT["ar" if lang == "ar" else "en"]
+    words = QUIZ_TEXT.get(lang, QUIZ_TEXT["en"])
     block = (f'<details style="max-width:1040px;margin:20px auto;padding:0 22px"><summary>{html.escape(words["spec"])}'
              f'</summary><pre dir="ltr" style="white-space:pre-wrap">'
              f'{html.escape(json.dumps(spec, ensure_ascii=False, indent=2))}</pre></details>')
@@ -252,6 +277,9 @@ def parse_spec(text: str) -> tuple[model.Bot, object]:
     stripped = text.strip().lstrip("\ufeff")
     if not stripped:
         raise model.SpecError("paste a bot spec or some message copy first")
+    if model.looks_like_template_csv(stripped):
+        data = model.templates_from_csv(stripped)
+        return model.Bot.from_dict(data, source="pasted template sheet"), data
     if stripped[:1] in {"{", "["}:
         try:
             data = json.loads(stripped)
@@ -348,7 +376,7 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/api/quiz":
             from . import quiz as quiz_mod
 
-            self._json(200, {"questions": quiz_mod.questions_payload("ar" if lang == "ar" else "en")})
+            self._json(200, {"questions": quiz_mod.questions_payload(lang)})
         elif url.path == "/sample.json":
             self._send(200, _sample_text(), content_type="application/json; charset=utf-8")
         elif url.path == "/api/rules":

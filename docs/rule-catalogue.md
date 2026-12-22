@@ -1,6 +1,6 @@
 # Rule catalogue
 
-39 copy rules and 11 traffic rules, 50 in all. Every rule names the clause it enforces, quotes that clause verbatim, and gives a fix. The quotes below are Meta's own words, read from [the WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/) (last updated 2026-09-23) and the [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines).
+41 copy rules and 11 traffic rules, 52 in all. Every rule names the clause it enforces, quotes that clause verbatim, and gives a fix. The quotes below are Meta's own words, read from [the WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/) (last updated 2026-09-23) and the [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines).
 
 This page is generated from the rules by `scripts/gen_catalogue.py`. `tests/test_coverage.py` fails when it is out of date, and when a section of the policy has no rule behind it.
 
@@ -25,7 +25,10 @@ This page is generated from the rules by `scripts/gen_catalogue.py`. `tests/test
 | Template categorization: utility | 1 | `template_utility_specific` |
 | Template categorization: marketing | 1 | `template_category` |
 | Template categorization: authentication | 1 | `template_category` |
-| Template review: rejection reasons | 2 | `template_links`, `template_duplicate` |
+| Template review: rejection reasons | 3 | `template_links`, `template_duplicate`, `threatening_content` |
+| Applicable law: EU and UK GDPR | 1 | `consent_proof` |
+| Applicable law: Brazil LGPD | 1 | `consent_proof` |
+| Applicable law: India DPDP Act | 1 | `consent_proof` |
 | Steps to Take if Your Account is Suspended or Terminated | 0 | appeal generator (`wapc appeal`) |
 
 ## 1. Create a Quality Experience
@@ -350,6 +353,40 @@ This page is generated from the rules by `scripts/gen_catalogue.py`. `tests/test
 - Clause: [template_spam](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review/)
 
 > Template review rejects content that is spam or scam-like, abusive or threatening, and templates whose body and footer duplicate an existing template.
+
+### `threatening_content`: Threats
+
+- Severity: **High**
+- Clause: [template_threat](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review/)
+
+> The content contains potentially abusive or threatening content, such as threatening a customer with legal action or threatening to publicly shame them.
+
+## Applicable law: EU and UK GDPR
+
+### `consent_proof`: Proof of consent
+
+- Severity: **Medium**
+- Clause: [law_gdpr](https://eur-lex.europa.eu/eli/reg/2016/679/oj); also [law_dpdp](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf), [law_lgpd](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)
+
+> Where processing is based on consent, the controller shall be able to demonstrate that the data subject has consented to processing of his or her personal data. (Article 7(1))
+
+## Applicable law: Brazil LGPD
+
+### `consent_proof`: Proof of consent
+
+- Severity: **Medium**
+- Clause: [law_gdpr](https://eur-lex.europa.eu/eli/reg/2016/679/oj); also [law_dpdp](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf), [law_lgpd](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)
+
+> Where processing is based on consent, the controller shall be able to demonstrate that the data subject has consented to processing of his or her personal data. (Article 7(1))
+
+## Applicable law: India DPDP Act
+
+### `consent_proof`: Proof of consent
+
+- Severity: **Medium**
+- Clause: [law_gdpr](https://eur-lex.europa.eu/eli/reg/2016/679/oj); also [law_dpdp](https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf), [law_lgpd](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)
+
+> Where processing is based on consent, the controller shall be able to demonstrate that the data subject has consented to processing of his or her personal data. (Article 7(1))
 
 ## Traffic rules
 

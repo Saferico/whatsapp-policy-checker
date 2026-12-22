@@ -119,9 +119,17 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     bench.add_argument("--min-recall", type=float, metavar="PCT",
                        help="exit non-zero when fewer than PCT%% of Meta's rejections were forecast")
 
+    diff = sub.add_parser("diff", help="what changed between two runs: fixed, new and still open findings")
+    diff.add_argument("before", help="the old spec, template file or log, or a JSON result from check --json")
+    diff.add_argument("after", help="the new one, in any of the same forms")
+    diff.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    diff.add_argument("--markdown", action="store_true", help="print a Markdown summary for a pull request")
+    diff.add_argument("--fail-on", choices=("critical", "high", "medium", "low"),
+                      help="exit 1 when the change adds a finding at this severity or worse")
+
     quiz = sub.add_parser(
         "quiz",
-        help="no spec yet? answer 14 questions and get the full report (questions in English or Arabic)",
+        help="no spec yet? answer 15 questions and get the full report (in the --lang language)",
     )
     quiz.add_argument("--answers", metavar="FILE", help="read the answers from a JSON file instead of asking")
     quiz.add_argument("--save-spec", metavar="FILE", help="also write the spec built from your answers")
@@ -184,6 +192,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "quiz":
         return _quiz(args)
 
+    if args.command == "diff":
+        return _diff(args)
+
     # check or scan
     try:
         raw = sys.stdin.read() if args.path == "-" else Path(args.path).read_text(encoding="utf-8-sig")
@@ -236,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _bot_from_text(raw: str, source: str) -> model.Bot:
+    if model.looks_like_template_csv(raw):
+        return model.Bot.from_dict(model.templates_from_csv(raw), source=source)
     if raw.lstrip()[:1] in {"{", "["}:
         try:
             return model.Bot.from_dict(json.loads(raw), source=source)
@@ -416,7 +429,7 @@ def _quiz(args: argparse.Namespace) -> int:
                 print("error: pass --answers FILE, or run this in a terminal to answer the questions",
                       file=sys.stderr)
                 return 2
-            answers = quiz_mod.ask(lang="ar" if args.lang == "ar" else "en")
+            answers = quiz_mod.ask(lang=args.lang)
         spec = quiz_mod.build_spec(answers)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, quiz_mod.QuizError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -427,4 +440,25 @@ def _quiz(args: argparse.Namespace) -> int:
     ignore = [part for item in args.ignore for part in item.split(",")]
     bot = model.Bot.from_dict(spec, source="questionnaire")
     return _emit(engine.check(bot, ignore=ignore, min_severity=args.min_severity), args)
+
+
+def _diff(args: argparse.Namespace) -> int:
+    from . import diff as diff_mod
+
+    try:
+        result = diff_mod.compare(diff_mod.result_from_path(args.before), diff_mod.result_from_path(args.after))
+    except diff_mod.DiffError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+    elif args.markdown:
+        print(diff_mod.to_markdown(result))
+    else:
+        print(diff_mod.to_text(result))
+    if args.fail_on:
+        limit = diff_mod.SEVERITY_ORDER[args.fail_on]
+        if any(diff_mod.SEVERITY_ORDER.get(str(f.get("severity")), 9) <= limit for f in result.new):
+            return 1
+    return 0
 

@@ -33,7 +33,7 @@ UI_AR = {
     "fail": "هيترفض غالبًا",
     "no_findings": "مفيش ملاحظات",
     "more_findings": "فيه {n} ملاحظة كمان مش مطبوعة هنا، وتقرير JSON وHTML فيهم كلهم.",
-    "quiz_link": "مفيش ملف للبوت؟ جاوب على 14 سؤال وخد نفس التقرير",
+    "quiz_link": "مفيش ملف للبوت؟ جاوب على 15 سؤال وخد نفس التقرير",
     "traffic": "حركة الرسائل",
     "summary_doc": "ملخص من توثيق Meta",
     "disclaimer": (
@@ -283,6 +283,14 @@ RULES_AR: dict[str, tuple[str, str]] = {
         "كلام نصب أو إغراء",
         "اشيل السطر ده. جوائز وأرباح مضمونة وطلب بيانات كارت أو حساب بنكي هي اللي بتخلي الناس تعمل بلوك وريبورت، والريبورت هو اللي Meta بتتحرك عليه الأول.",
     ),
+    "threatening_content": (
+        "تهديد بقضية أو فضيحة",
+        "قول الحقيقة والخطوة الجاية من غير تهديد: \"المبلغ {{1}} كان مستحق يوم {{2}}. ادفع من هنا أو رد علينا نتفق على ميعاد.\" مراجعة Meta بترفض التهديد بالقضايا أو التشهير.",
+    ),
+    "consent_proof": (
+        "موافقة من غير سجل في بلد لازم تثبتها فيه",
+        "احتفظ بسجل لكل موافقة: الرقم والتاريخ والوقت والمكان اللي اتاخدت منه وتغطي إيه، وميعاد أي إلغاء. القانون بيحط الإثبات عليك مش على العميل.",
+    ),
 }
 
 
@@ -339,7 +347,7 @@ UI_FR = {
     "fail": "Sera probablement refusé",
     "no_findings": "Aucune remarque",
     "more_findings": "{n} autres remarques ne sont pas imprimées ici ; les rapports JSON et HTML les listent toutes.",
-    "quiz_link": "Pas de fichier de bot ? Répondez à 14 questions et obtenez le même rapport",
+    "quiz_link": "Pas de fichier de bot ? Répondez à 15 questions et obtenez le même rapport",
     "summary_doc": "Résumé de la documentation Meta",
     "traffic": "Trafic",
     "disclaimer": (
@@ -387,7 +395,7 @@ UI_ES = {
     "fail": "Probablemente se rechace",
     "no_findings": "Sin hallazgos",
     "more_findings": "Hay {n} hallazgos más que no se imprimen aquí; los informes JSON y HTML los listan todos.",
-    "quiz_link": "¿No tienes el archivo del bot? Responde 14 preguntas y recibe el mismo informe",
+    "quiz_link": "¿No tienes el archivo del bot? Responde 15 preguntas y recibe el mismo informe",
     "summary_doc": "Resumen de la documentación de Meta",
     "traffic": "Tráfico",
     "disclaimer": (
@@ -435,7 +443,7 @@ UI_PT = {
     "fail": "Provavelmente será recusado",
     "no_findings": "Sem achados",
     "more_findings": "Há mais {n} achados que não são impressos aqui; os relatórios JSON e HTML listam todos.",
-    "quiz_link": "Não tem o arquivo do bot? Responda a 14 perguntas e receba o mesmo relatório",
+    "quiz_link": "Não tem o arquivo do bot? Responda a 15 perguntas e receba o mesmo relatório",
     "summary_doc": "Resumo da documentação da Meta",
     "traffic": "Tráfego",
     "disclaimer": (
@@ -505,6 +513,8 @@ RULES_FR: dict[str, tuple[str, str]] = {
     "template_purpose_drift": ("Un modèle, deux usages", "Séparez la campagne du service: Meta approuve un modèle pour un usage précis."),
     "template_utility_specific": ("Modèle utilitaire sans transaction", "Nommez la commande, le montant ou la date, sinon il sera reclassé en marketing."),
     "spam_fraud": ("Message frauduleux", "Supprimez cette ligne: gains garantis et demandes de coordonnées bancaires font bloquer et signaler."),
+    "threatening_content": ("Menace de poursuites ou d'humiliation", "Donnez le fait et l'étape suivante sans menace ; la revue de Meta rejette les menaces de poursuites ou d'exposition publique."),
+    "consent_proof": ("Consentement sans preuve là où la loi l'exige", "Conservez pour chaque consentement le numéro, la date, la source, la portée et tout retrait : la preuve vous incombe."),
 }
 
 RULES_ES: dict[str, tuple[str, str]] = {
@@ -547,6 +557,8 @@ RULES_ES: dict[str, tuple[str, str]] = {
     "template_purpose_drift": ("Una plantilla, dos usos", "Separa la campaña de la atención: Meta aprueba una plantilla para un uso concreto."),
     "template_utility_specific": ("Plantilla utility sin transacción", "Nombra el pedido, el importe o la fecha, o la reclasificarán como marketing."),
     "spam_fraud": ("Mensaje fraudulento", "Borra esa línea: ganancias garantizadas y datos bancarios provocan bloqueos y reportes."),
+    "threatening_content": ("Amenaza legal o de exposición pública", "Da el hecho y el siguiente paso sin amenazar; la revisión de Meta rechaza amenazas de acciones legales o de exponer al cliente."),
+    "consent_proof": ("Consentimiento sin registro donde la ley exige probarlo", "Guarda por cada consentimiento el número, la fecha, el origen, el alcance y cualquier baja: la prueba te corresponde."),
 }
 
 RULES_PT: dict[str, tuple[str, str]] = {
@@ -589,6 +601,8 @@ RULES_PT: dict[str, tuple[str, str]] = {
     "template_purpose_drift": ("Um modelo, dois usos", "Separe a campanha do atendimento: a Meta aprova um modelo para um uso concreto."),
     "template_utility_specific": ("Modelo utility sem transação", "Nomeie o pedido, o valor ou a data, ou será reclassificado como marketing."),
     "spam_fraud": ("Mensagem fraudulenta", "Apague essa linha: retornos garantidos e dados bancários geram bloqueios e denúncias."),
+    "threatening_content": ("Ameaça judicial ou de exposição", "Diga o fato e o próximo passo sem ameaça; a revisão da Meta rejeita ameaças de ação judicial ou de expor o cliente."),
+    "consent_proof": ("Consentimento sem registro onde a lei exige prova", "Guarde para cada consentimento o número, a data, a origem, o escopo e qualquer revogação: o ônus da prova é seu."),
 }
 
 
@@ -629,7 +643,7 @@ UI_DE = {
     "fail": "Wird wahrscheinlich abgelehnt",
     "no_findings": "Keine Befunde",
     "more_findings": "{n} weitere Befunde sind hier nicht gedruckt; die JSON- und HTML-Berichte listen alle auf.",
-    "quiz_link": "Keine Bot-Datei? Beantworten Sie 14 Fragen und erhalten Sie denselben Bericht",
+    "quiz_link": "Keine Bot-Datei? Beantworten Sie 15 Fragen und erhalten Sie denselben Bericht",
     "summary_doc": "Zusammenfassung der Meta-Dokumentation",
     "traffic": "Traffic",
     "disclaimer": (
@@ -677,7 +691,7 @@ UI_TR = {
     "fail": "Muhtemelen reddedilir",
     "no_findings": "Bulgu yok",
     "more_findings": "Burada basılmayan {n} bulgu daha var; JSON ve HTML raporları hepsini listeler.",
-    "quiz_link": "Bot dosyanız yok mu? 14 soruyu yanıtlayın, aynı raporu alın",
+    "quiz_link": "Bot dosyanız yok mu? 15 soruyu yanıtlayın, aynı raporu alın",
     "summary_doc": "Meta belgelerinin özeti",
     "traffic": "Trafik",
     "disclaimer": (
@@ -747,6 +761,8 @@ RULES_DE: dict[str, tuple[str, str]] = {
     "template_purpose_drift": ("Eine Vorlage, zwei Zwecke", "Trenne Kampagne und Service: Meta genehmigt eine Vorlage für einen Zweck."),
     "template_utility_specific": ("Utility-Vorlage ohne Vorgang", "Nenne Bestellnummer, Betrag oder Datum, sonst wird sie als Marketing eingestuft."),
     "spam_fraud": ("Betrügerische Nachricht", "Lösche diese Zeile: Gewinnversprechen und Kontodaten führen zu Blockierungen und Meldungen."),
+    "threatening_content": ("Drohung mit Klage oder Bloßstellung", "Nenne Tatsache und nächsten Schritt ohne Drohung; Metas Prüfung lehnt Drohungen mit rechtlichen Schritten oder öffentlicher Bloßstellung ab."),
+    "consent_proof": ("Einwilligung ohne Nachweis, wo das Gesetz ihn verlangt", "Speichere zu jeder Einwilligung Nummer, Datum, Quelle, Umfang und jeden Widerruf: die Beweislast liegt bei dir."),
 }
 
 RULES_TR: dict[str, tuple[str, str]] = {
@@ -789,6 +805,8 @@ RULES_TR: dict[str, tuple[str, str]] = {
     "template_purpose_drift": ("Bir şablon, iki amaç", "Kampanyayı destekten ayırın: Meta şablonu tek amaç için onaylar."),
     "template_utility_specific": ("İşlemsiz utility şablonu", "Sipariş numarası, tutar veya tarih yazın; yoksa pazarlama olarak sınıflanır."),
     "spam_fraud": ("Dolandırıcılık mesajı", "O satırı silin: garantili kazanç ve banka bilgisi istemek engelleme ve şikayet getirir."),
+    "threatening_content": ("Dava veya teşhir tehdidi", "Tehdit etmeden durumu ve sonraki adımı yazın; Meta'nın incelemesi dava veya teşhir tehdidini reddeder."),
+    "consent_proof": ("Kanıtın zorunlu olduğu ülkede kayıtsız onay", "Her onay için numarayı, tarihi, kaynağı, kapsamı ve geri çekmeyi saklayın: ispat yükü sizdedir."),
 }
 
 
@@ -828,7 +846,7 @@ UI_EN: dict[str, str] = {
     "fail": 'Likely rejected',
     "no_findings": 'No findings',
     "more_findings": "{n} more findings are not printed here; the JSON and HTML reports list them all.",
-    "quiz_link": "No bot file? Answer 14 questions and get the same report",
+    "quiz_link": "No bot file? Answer 15 questions and get the same report",
     "summary_doc": 'Summary of Meta docs',
     "traffic": 'Traffic read',
     "disclaimer": 'This is a reading of published policy, not a Meta decision. It cannot see your account, your quality rating or your template history. Not affiliated with or endorsed by Meta.',

@@ -66,6 +66,7 @@ class TemplateAssessment:
     verdict: str  # pass | warn | fail
     score: int
     reasons: list[str] = field(default_factory=list)
+    likely_reason: str = ""  # the rejected_reason code Meta would most likely give, when the forecast is fail
 
     def to_dict(self) -> dict:
         return {
@@ -75,6 +76,7 @@ class TemplateAssessment:
             "verdict": self.verdict,
             "score": self.score,
             "reasons": self.reasons,
+            "likely_meta_reason": self.likely_reason,
         }
 
 
@@ -169,8 +171,24 @@ REVIEW_REJECT_RULES = {
     "template_variables", "template_limits", "template_category", "template_duplicate",
     "payment_data", "id_data", "deceptive_copy", "spam_fraud", "impersonation",
     "offensive_content", "discrimination", "prohibited_vertical", "commerce_prohibited",
-    "political_use", "gambling_permission",
+    "political_use", "gambling_permission", "threatening_content",
 }
+
+
+# The rejected_reason code each rule family most likely answers to (Meta's codes, from the
+# message_template_status_update webhook). Our mapping, not Meta's: Meta gives the code.
+META_REASON_BY_RULE = {
+    "template_variables": "INVALID_FORMAT", "template_limits": "INVALID_FORMAT",
+    "template_format": "INVALID_FORMAT", "template_samples": "INVALID_FORMAT",
+    "template_category": "INCORRECT_CATEGORY",
+    "spam_fraud": "SCAM", "deceptive_copy": "SCAM", "impersonation": "SCAM",
+    "payment_data": "SCAM", "id_data": "SCAM",
+    "offensive_content": "ABUSIVE_CONTENT", "threatening_content": "ABUSIVE_CONTENT",
+    "discrimination": "ABUSIVE_CONTENT", "prohibited_vertical": "ABUSIVE_CONTENT",
+    "commerce_prohibited": "ABUSIVE_CONTENT", "political_use": "ABUSIVE_CONTENT",
+    "gambling_permission": "ABUSIVE_CONTENT",
+}
+_REASON_PRIORITY = ("SCAM", "ABUSIVE_CONTENT", "INCORRECT_CATEGORY", "INVALID_FORMAT")
 
 
 def assess(bot: Bot, findings: list) -> list[TemplateAssessment]:
@@ -186,8 +204,11 @@ def assess(bot: Bot, findings: list) -> list[TemplateAssessment]:
         # utility template is re-filed as marketing and stays approved (Meta's categorization
         # docs), and a missing opt-out flow is a policy problem, not a review one.
         rejecting = [f for f in mine if f.severity in {"critical", "high"} and f.rule_id in REVIEW_REJECT_RULES]
+        likely = ""
         if rejecting:
             verdict = "fail"
+            codes = {META_REASON_BY_RULE.get(f.rule_id, "") for f in rejecting}
+            likely = next((code for code in _REASON_PRIORITY if code in codes), "")
         elif mine:
             verdict = "warn"
         else:
@@ -206,6 +227,7 @@ def assess(bot: Bot, findings: list) -> list[TemplateAssessment]:
                 verdict=verdict,
                 score=score,
                 reasons=reasons,
+                likely_reason=likely,
             )
         )
     return out

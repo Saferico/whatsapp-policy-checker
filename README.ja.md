@@ -7,9 +7,9 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-331%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-349%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
-![rules](https://img.shields.io/badge/rules-50-2ea44f)
+![rules](https://img.shields.io/badge/rules-52-2ea44f)
 
 ![ローカルの Web UI：サンプルのボットを読み込み、チェックすると結果が出る。スコア、重大 9 件、そしてポリシー本文を引用した最初の指摘と修正](docs/hero.gif)
 
@@ -53,7 +53,7 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 
 | | 何 | 詳細 |
 | --- | --- | --- |
-| 📜 | **50 のルールを実行** | 39 は文面と仕様に、11 は実際のトラフィックログに。どのルールも、適用する条項を名指しし、引用し、修正を示します。 |
+| 📜 | **52 のルールを実行** | 41 は文面と仕様に、11 は実際のトラフィックログに。どのルールも、適用する条項を名指しし、引用し、修正を示します。 |
 | 🧾 | **条項を引用** | 各指摘はポリシー本文を逐語で、その節へのリンク付きで持ちます。出典は 2026 年 9 月 23 日更新の WhatsApp Business Messaging Policy、Messaging Guidelines、または Meta のテンプレート審査文書です。 |
 | 🧮 | **スコアと予測** | ボットは 0〜100 と評価を得ます。各テンプレートは通過／警告／失敗、スコア、そして Meta の分類器がおそらく付けるカテゴリを得ます。 |
 | 🔁 | **`wapc fix`** | 安全に書き換えられるもの（プレースホルダ、カテゴリ、停止語、オプトアウトと人への引き継ぎのフロー、自由文の一斉配信をテンプレート草案に）を書き換え、あなたにしか直せないものを列挙します。オプトインの記録やプライバシーポリシーを捏造することはありません。 |
@@ -62,10 +62,13 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 | ✉️ | **異議申し立ての手紙** | あなたの指摘から組み立て、各項目に条項を引用し、Meta の申し立て窓口をリンクします。 |
 | 🎯 | **`wapc bench`：確かめられる精度** | `GET /<WABA_ID>/message_templates` から書き出した自分のテンプレートで、Meta の判定を隠したまま予測を実行し、Meta が却下したもののうちいくつを予測できたか、誤警報、カテゴリーの一致率を却下理由ごとに表示します。[docs/BENCHMARK.md](docs/BENCHMARK.md) |
 | 🩺 | **`wapc health`：アカウントの警告** | Meta がすでに送っている webhook（制限、アラート、テンプレートの状態・品質・カテゴリー変更、送信上限）を読み、今開いている問題を一覧にします。cron 用の終了コード付き。 |
-| 📝 | **`wapc quiz`：仕様ファイル不要** | 英語かアラビア語の 14 の簡単な質問。CLI でもウェブ UI の `/quiz` でも答えられ、回答が仕様になり、すべてのルールで確認されます。 |
+| 📝 | **`wapc quiz`：仕様ファイル不要** | ツールの 7 言語で 15 の簡単な質問。CLI でもウェブ UI の `/quiz` でも答えられ、回答が仕様になり、すべてのルールで確認されます。 |
+| 🧾 | **テンプレートの表** | `name`、`category`、`body` と任意の `header`、`footer`、`buttons`、`examples` 列を持つ CSV（カンマ、セミコロン、タブ）をテンプレート一式として読みます。 |
+| ⚖️ | **各国の同意に関する法律** | EU・EEA・英国、ブラジル、インド向けのマーケティングで記録のないオプトインを、法律の条文とともに指摘します：GDPR 第 7 条 1 項、LGPD 第 8 条 2 項、DPDP 法第 6 条 10 項。 |
+| 🔀 | **`wapc diff`** | 2 つの版の間で直った指摘、新しい指摘、残っている指摘をプルリクエスト向けに表示。Action では `base-ref` で使えます。却下予測のテンプレートには、Meta が付けそうな却下コードも示します。 |
 | 📈 | **品質モデル** | トラフィックログから：アカウントがどちらへ動いているか、品質、上限、要因。どこでもモデルと明記し、Meta の判定とは書きません。 |
 | 🖥️ | **4 つの出力** | ターミナル用テキスト、JSON、PR コメント用 Markdown、GitHub コードスキャン用 SARIF、さらに単体の HTML レポートと PDF。 |
-| 🧪 | **331 のテスト** | ルール、エンジン、PDF、トラフィック、翻訳、Web UI、そして README とコードでルール数が食い違うと失敗するテスト。 |
+| 🧪 | **349 のテスト** | ルール、エンジン、PDF、トラフィック、翻訳、Web UI、そして README とコードでルール数が食い違うと失敗するテスト。 |
 
 ルールのカタログはルールから生成し、ある節がルールを失うと失敗するテストがあります：[docs/rule-catalogue.md](docs/rule-catalogue.md)。
 
@@ -75,13 +78,13 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 
 | 項目 | 数値 | 測り方 |
 | --- | --- | --- |
-| テストスイート | **331 テスト、10.1 秒** | `python3 -m unittest discover -s tests` 自身の計測 |
-| サンプルボットのチェック | **85 ms**（5 回の中央値） | `python3 -m wapc check samples/nile-home-bot.json`、実時間、冷えたインタプリタ |
-| webhook ログのスキャン | **75 ms**（5 回の中央値） | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF レポート | **138 ms**、117,073 バイト | `--pdf`、実時間。埋め込みフォントのサブセットを含む 9 ページ |
-| ルール | **50** — 文面ルール 39、トラフィックルール 11 | テストスイートが `wapc/rules.py` と `wapc/traffic_rules.py` から数えた |
+| テストスイート | **349 テスト、10.1 秒** | `python3 -m unittest discover -s tests` 自身の計測 |
+| サンプルボットのチェック | **99 ms**（5 回の中央値） | `python3 -m wapc check samples/nile-home-bot.json`、実時間、冷えたインタプリタ |
+| webhook ログのスキャン | **84 ms**（5 回の中央値） | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF レポート | **137 ms**、117,091 バイト | `--pdf`、実時間。埋め込みフォントのサブセットを含む 9 ページ |
+| ルール | **52** — 文面ルール 41、トラフィックルール 11 | テストスイートが `wapc/rules.py` と `wapc/traffic_rules.py` から数えた |
 | 言語 | **7** | `wapc/i18n.py`。異議申し立ての手紙も同じ 7 言語 |
-| コード | `wapc/` に **11,145 行**の Python、テスト 2,987 行 | それぞれ `wc -l` |
+| コード | `wapc/` に **11,873 行**の Python、テスト 3,183 行 | それぞれ `wc -l` |
 | 実行時依存 | **0** | `pyproject.toml` の `dependencies` は空。`pip install` の手順はありません |
 
 マシン：Intel Xeon 2.10 GHz の 4 vCPU、メモリ 15 GB、Linux 6.18、Python 3.10.20。
@@ -99,6 +102,7 @@ flowchart TD
     wapc_bench_py["bench.py"]
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
+    wapc_diff_py["diff.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
     wapc_health_py["health.py"]
@@ -137,6 +141,7 @@ flowchart TD
   wapc_cli_py --> wapc___init___py
   wapc_cli_py --> wapc_appeal_py
   wapc_cli_py --> wapc_bench_py
+  wapc_cli_py --> wapc_diff_py
   wapc_cli_py --> wapc_engine_py
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
@@ -149,6 +154,11 @@ flowchart TD
   wapc_cli_py --> wapc_server_py
   wapc_cli_py --> wapc_traffic_py
   wapc_cli_py --> wapc_traffic_rules_py
+  wapc_diff_py --> wapc___init___py
+  wapc_diff_py --> wapc_cli_py
+  wapc_diff_py --> wapc_engine_py
+  wapc_diff_py --> wapc_model_py
+  wapc_diff_py --> wapc_traffic_py
   wapc_engine_py --> wapc___init___py
   wapc_engine_py --> wapc_model_py
   wapc_engine_py --> wapc_policy_py
@@ -210,10 +220,10 @@ flowchart TD
 
 ```
 wapc/
-├── cli.py          check、scan、fix、serve、appeal、bench、health、quiz、rules
+├── cli.py          check、scan、fix、serve、appeal、bench、health、quiz、diff、rules
 ├── model.py        ボット仕様、Meta のテンプレート JSON、ログ、プレーンテキストを 1 つの形に
 ├── engine.py       ルールを走らせて結果を組み立てる
-├── rules.py        文面と仕様の 39 ルール、それぞれ条項と修正付き
+├── rules.py        文面と仕様の 41 ルール、それぞれ条項と修正付き
 ├── traffic_rules.py 実際の送信ログと webhook ログに対する 11 ルール
 ├── policy.py       条項の本文とリンクを 1 か所に
 ├── fixer.py        安全に書き換えられるもの、できないもの
@@ -224,6 +234,7 @@ wapc/
 ├── bench.py        Meta の判定に対する予測の測定
 ├── health.py       Meta の webhook からのアカウントとテンプレートの警告
 ├── quiz.py         質問票を仕様に変換
+├── diff.py         2 回の実行の差分
 ├── i18n.py         7 言語、言語ごとに 1 つの辞書
 ├── server.py       ローカル Web UI
 └── catalogue.py    ルールカタログ、ルールから生成
@@ -252,14 +263,13 @@ wapc/
 - [ ] ルールエディター：条項とテストを添えてルールを追加し、エンジンには触れない
 - [ ] 文面を変えた pull request に指摘をコメントする GitHub Action
 - [ ] 文面ルールのアラビア語方言を増やす。証拠の基準は同じまま
-- [ ] 差分モード：同じボットの 2 回の実行で何が変わったか
 
 より詳しいガイド（クイックスタート、実例、FAQ、トラブルシューティング）は [docs/GUIDE.md](docs/GUIDE.md) にあります。
 
 ## コントリビュート
 
 ```bash
-python3 -m unittest discover -s tests -v   # 331 テスト、約 10 秒
+python3 -m unittest discover -s tests -v   # 349 テスト、約 10 秒
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md を書き換え
 ```
 

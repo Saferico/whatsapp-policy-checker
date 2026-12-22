@@ -250,6 +250,8 @@ OPT_OUT_LINES = (
     "reply stop", "send stop", "reply with stop", "text stop", "type stop",
     "reply unsubscribe", "to unsubscribe", "to opt out", "stop promotions",
     "اكتب إلغاء", "للإلغاء", "ابعت إلغاء", "اكتب توقف", "لإيقاف الرسائل", "لإلغاء الاشتراك",
+    "ابعت stop", "اكتب stop", "أرسل stop", "ارسل stop", "رد بـ stop", "رد بكلمة stop", "أرسل إلغاء",
+    "ارسل الغاء", "ابعت الغاء", "اكتب الغاء",
     "répondez stop", "envoyez stop", "pour vous désabonner", "responda stop", "envíe baja",
     "responda baixa", "envie sair", "antworten sie stopp", "zum abmelden", "dur yazın",
     "iptal yazın", "abonelikten çıkmak için",
@@ -635,6 +637,28 @@ ID_FIX = (
 )
 
 
+# Meta's template review: "Requesting partial identifiers (ex: last 4 digits of their Social
+# Security number) is OK." A request that says it wants only the last digits is not a finding.
+PARTIAL_ID = re.compile(
+    r"(?:last|final)\s+(?:4|four|3|three|2|two)\b|\b(?:4|four)\s+(?:last|final)\b"
+    r"|آخر\s+(?:4|٤|أربع|اربع|3|٣|ثلاث)|(?:derniers|últimos|ultimos|letzten|son)\s+(?:4|3|quatre|cuatro|quatro|vier|dört)",
+    re.IGNORECASE,
+)
+
+
+def _full_identifier_hits(bot: Bot, phrases: Iterable[str]) -> list[tuple[str, str, str]]:
+    """Copy hits for an identifier request, minus the ones that ask only for the last digits."""
+    found = []
+    for unit in bot.text_units():
+        for phrase in find_phrases(unit.text, phrases):
+            at = unit.text.lower().find(phrase.lower())
+            window = unit.text[max(0, at - 60): at + len(phrase) + 30] if at >= 0 else unit.text
+            if PARTIAL_ID.search(window):
+                continue
+            found.append((unit.location, phrase, snippet(unit.text, phrase)))
+    return found
+
+
 def rule_payment_data(bot: Bot) -> list[Finding]:
     findings = []
     for item in bot.data_collection:
@@ -653,7 +677,7 @@ def rule_payment_data(bot: Bot) -> list[Finding]:
             )
     findings.extend(
         _grouped(
-            _unit_hits(bot, CARD_ASKS),
+            _full_identifier_hits(bot, CARD_ASKS),
             rule_id="payment_data",
             title="Message copy asks for card or bank details",
             severity="critical",
@@ -682,7 +706,7 @@ def rule_id_data(bot: Bot) -> list[Finding]:
             )
     findings.extend(
         _grouped(
-            _unit_hits(bot, ID_ASKS),
+            _full_identifier_hits(bot, ID_ASKS),
             rule_id="id_data",
             title="Message copy asks for an identity document",
             severity="high",
@@ -1115,7 +1139,12 @@ def rule_template_variables(bot: Bot) -> list[Finding]:
     findings = []
     for template in bot.templates:
         problems = []
-        problems += tpl.variable_problems(template.body, part="body")
+        body_problems = tpl.variable_problems(template.body, part="body")
+        if template.category == "authentication":
+            # Meta's own authentication text is "{{1}} is your verification code.", so a
+            # leading code placeholder is the preset, not a dangling parameter.
+            body_problems = [p for p in body_problems if "dangling" not in p]
+        problems += body_problems
         problems += tpl.variable_problems(template.header, part="header")
         if len(tpl.variables(template.header)) > 1:
             problems.append("header: more than one placeholder (the header takes one)")
@@ -1612,7 +1641,6 @@ RULES: tuple[Rule, ...] = (
     Rule("template_opt_out_hint", "Stop button", "low", "opt_out", rule_template_opt_out_hint),
 )
 
-RULES_BY_ID = {rule.id: rule for rule in RULES}
 
 
 # --------------------------------------------------------------------------
@@ -1922,6 +1950,89 @@ def rule_spam_fraud(bot: Bot) -> list[Finding]:
     )
 
 
+def rule_threatening(bot: Bot) -> list[Finding]:
+    """Template review rejects threats of legal action or public shaming, and so do recipients."""
+    hits = []
+    for unit in bot.text_units():
+        phrase = lexicons.has(unit.text, "threat")
+        if phrase:
+            hits.append((unit.location, phrase, snippet(unit.text, phrase)))
+    return _grouped(
+        hits,
+        rule_id="threatening_content",
+        title="Copy threatens legal action or public shaming",
+        severity="high",
+        clause="template_threat",
+        fix=(
+            "State the fact and the next step without the threat: \"Your payment of {{1}} was due on "
+            "{{2}}. Pay here or reply to agree a new date.\" Collections law in most countries forbids "
+            "shaming and naming, and Meta's template review rejects it."
+        ),
+    )
+
+
+EU_UK = {
+    "at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi", "fr", "de", "gr", "hu", "ie", "it", "lv", "lt",
+    "lu", "mt", "nl", "pl", "pt", "ro", "sk", "si", "es", "se", "is", "li", "no", "gb", "uk", "eu",
+    "austria", "belgium", "bulgaria", "croatia", "cyprus", "czechia", "czech republic", "denmark",
+    "estonia", "finland", "france", "germany", "greece", "hungary", "ireland", "italy", "latvia",
+    "lithuania", "luxembourg", "malta", "netherlands", "poland", "portugal", "romania", "slovakia",
+    "slovenia", "spain", "sweden", "iceland", "liechtenstein", "norway", "united kingdom",
+    "great britain", "england", "scotland", "wales", "northern ireland", "european union",
+}
+
+
+def _countries(bot: Bot) -> set[str]:
+    raw = bot.profile.get("operating_countries") or bot.profile.get("countries") or bot.extra.get("countries") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    return {str(item).strip().lower() for item in raw if isinstance(item, (str, int)) and str(item).strip()} \
+        if isinstance(raw, (list, tuple)) else set()
+
+
+def rule_consent_proof(bot: Bot) -> list[Finding]:
+    """Where the law puts the proof of consent on the business, an opt-in needs a record."""
+    countries = _countries(bot)
+    if not countries:
+        return []
+    laws = []
+    if countries & EU_UK:
+        laws.append(("law_gdpr", "GDPR (EU, EEA and UK)"))
+    if countries & {"br", "brazil", "brasil"}:
+        laws.append(("law_lgpd", "LGPD (Brazil)"))
+    if countries & {"in", "india"}:
+        laws.append(("law_dpdp", "DPDP Act (India)"))
+    if not laws:
+        return []
+    findings = []
+    for flow in _marketing_flows(bot):
+        if flow.opt_in_collected is not True:
+            continue  # no consent at all is the opt-in rule's finding
+        if flow.opt_in_record:
+            continue
+        for clause_key, name in laws:
+            fix = (
+                f"Keep a record of each opt-in for {name}: the number, the date and time, where it was "
+                "given (the form, the checkbox wording, the message) and what it covers, and the date of any "
+                'opt-out. Then note it in the spec: "opt_in": {"collected": true, "scope": [...], '
+                '"record": "consent log in the CRM"}. The law puts the proof on you, not on the customer.'
+            )
+            if clause_key == "law_gdpr":
+                finding = Finding(rule_id="consent_proof", title="Consent with no record, for a country where you must prove it",
+                                  severity="medium", clause="law_gdpr", location=f'flow "{flow.name}"',
+                                  evidence=f"operating countries include {name}; opt_in has no record", fix=fix)
+            elif clause_key == "law_lgpd":
+                finding = Finding(rule_id="consent_proof", title="Consent with no record, for a country where you must prove it",
+                                  severity="medium", clause="law_lgpd", location=f'flow "{flow.name}"',
+                                  evidence=f"operating countries include {name}; opt_in has no record", fix=fix)
+            else:
+                finding = Finding(rule_id="consent_proof", title="Consent with no record, for a country where you must prove it",
+                                  severity="medium", clause="law_dpdp", location=f'flow "{flow.name}"',
+                                  evidence=f"operating countries include {name}; opt_in has no record", fix=fix)
+            findings.append(finding)
+    return findings
+
+
 RULES = RULES + (
     Rule("commerce_terms", "Commerce terms", "high", "commerce_policy", rule_commerce_terms),
     Rule("commerce_prohibited", "Commerce items", "critical", "commerce_policy", rule_commerce_prohibited),
@@ -1930,4 +2041,8 @@ RULES = RULES + (
     Rule("template_purpose_drift", "Template purpose", "medium", "platform_terms", rule_template_purpose_drift),
     Rule("template_utility_specific", "Utility template content", "medium", "template_utility", rule_template_utility_specific),
     Rule("spam_fraud", "Fraud and spam", "critical", "guidelines_spam", rule_spam_fraud),
+    Rule("threatening_content", "Threats", "high", "template_threat", rule_threatening),
+    Rule("consent_proof", "Proof of consent", "medium", "law_gdpr", rule_consent_proof),
 )
+
+RULES_BY_ID = {rule.id: rule for rule in RULES}

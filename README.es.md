@@ -7,9 +7,9 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-331%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-349%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
-![rules](https://img.shields.io/badge/rules-50-2ea44f)
+![rules](https://img.shields.io/badge/rules-52-2ea44f)
 
 ![La interfaz web local: se carga el bot de ejemplo, se comprueba y aparecen los resultados — una puntuación, nueve hallazgos críticos y el primer hallazgo con el texto de la política citado y la corrección](docs/hero.gif)
 
@@ -53,7 +53,7 @@ Python 3.10 o superior. No hay `pip install`, ni dependencia que descargar, ni p
 
 | | Qué | Detalle |
 | --- | --- | --- |
-| 📜 | **Ejecuta 50 reglas** | 39 sobre el texto y la descripción, 11 sobre logs de tráfico real. Cada regla nombra el artículo que aplica, lo cita y da una corrección. |
+| 📜 | **Ejecuta 52 reglas** | 41 sobre el texto y la descripción, 11 sobre logs de tráfico real. Cada regla nombra el artículo que aplica, lo cita y da una corrección. |
 | 🧾 | **El artículo, citado** | Cada hallazgo lleva el texto de la política palabra por palabra y un enlace a la sección, de la política de WhatsApp Business Messaging actualizada el 23 de septiembre de 2026, las Messaging Guidelines o los documentos de revisión de plantillas de Meta. |
 | 🧮 | **Una puntuación y una previsión** | El bot recibe 0-100 y una calificación; cada plantilla recibe pasa / aviso / falla, una puntuación y la categoría en la que el clasificador de Meta probablemente la archive. |
 | 🔁 | **`wapc fix`** | Reescribe lo que se puede reescribir con seguridad (variables, categorías, líneas de baja, flujos de opt-out y de paso a humano, difusiones libres convertidas en borradores de plantilla) y enumera lo que solo tú puedes corregir. Nunca inventa un registro de opt-in ni una política de privacidad. |
@@ -62,10 +62,13 @@ Python 3.10 o superior. No hay `pip install`, ni dependencia que descargar, ni p
 | ✉️ | **La carta de apelación** | Construida con tus propios hallazgos, con el artículo citado en cada punto y las vías de apelación de Meta enlazadas. |
 | 🎯 | **`wapc bench`: una precisión que puedes comprobar** | Ejecuta la previsión sobre tu propia exportación de `GET /<WABA_ID>/message_templates` con la decisión de Meta oculta, e imprime cuántos rechazos de Meta anticipó, las falsas alarmas y el acierto de categoría, por motivo de rechazo. [docs/BENCHMARK.md](docs/BENCHMARK.md) |
 | 🩺 | **`wapc health`: alertas de la cuenta** | Lee los webhooks que Meta ya te envía (restricciones, alertas, estado, calidad y categoría de plantillas, límite de mensajes) y lista lo que está abierto ahora. Con código de salida para cron. |
-| 📝 | **`wapc quiz`: sin especificación** | 14 preguntas sencillas, en inglés o árabe, en la CLI o en `/quiz`. Las respuestas se convierten en una especificación y se aplican todas las reglas. |
+| 📝 | **`wapc quiz`: sin especificación** | 15 preguntas sencillas, en los siete idiomas de la herramienta, en la CLI o en `/quiz`. Las respuestas se convierten en una especificación y se aplican todas las reglas. |
+| 🧾 | **Hojas de plantillas** | Un CSV (coma, punto y coma o tabulador) con columnas `name`, `category`, `body` y opcionales `header`, `footer`, `buttons`, `examples` se lee como un conjunto de plantillas. |
+| ⚖️ | **Ley local de consentimiento** | Para marketing en la UE, el EEE y el Reino Unido, Brasil o India, un opt-in sin registro se señala con el texto de la ley: RGPD art. 7(1), LGPD art. 8 §2, DPDP sección 6(10). |
+| 🔀 | **`wapc diff`** | Hallazgos corregidos, nuevos y abiertos entre dos versiones, para un pull request; la Action lo muestra con `base-ref`. Cada plantilla que fallaría indica el código de rechazo más probable de Meta. |
 | 📈 | **Un modelo de calidad** | Desde un log de tráfico: hacia dónde va la cuenta, la calidad, el límite y los factores — etiquetado en todas partes como modelo, no como veredicto de Meta. |
 | 🖥️ | **Cuatro salidas** | Texto para la terminal, JSON, Markdown para un comentario de PR, SARIF para el escaneo de código de GitHub, más un informe HTML independiente y un PDF. |
-| 🧪 | **331 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
+| 🧪 | **349 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
 
 El catálogo de reglas, generado desde las reglas y con una prueba que falla cuando una sección pierde la suya: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -75,11 +78,11 @@ Cada cifra de abajo se midió sobre este árbol, en la máquina indicada bajo la
 
 | Qué | Cifra | Cómo se midió |
 | --- | --- | --- |
-| Suite de pruebas | **331 pruebas, 10,1 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
-| Comprobar el bot de ejemplo | **85 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
-| Escanear un log de webhook | **75 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| Informe PDF | **138 ms**, 117.073 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
-| Reglas | **50** — 39 reglas de texto y 11 de tráfico | contadas por la suite desde `wapc/rules.py` y `wapc/traffic_rules.py` |
+| Suite de pruebas | **349 pruebas, 10,1 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
+| Comprobar el bot de ejemplo | **99 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
+| Escanear un log de webhook | **84 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| Informe PDF | **137 ms**, 117.091 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
+| Reglas | **52** — 41 reglas de texto y 11 de tráfico | contadas por la suite desde `wapc/rules.py` y `wapc/traffic_rules.py` |
 | Idiomas | **7** | `wapc/i18n.py`; la carta de apelación habla los mismos siete |
 | Código | **9.625 líneas** de Python en `wapc/`, 2.432 de pruebas | `wc -l` sobre cada uno |
 | Dependencias de ejecución | **0** | la lista `dependencies` de `pyproject.toml` está vacía; no hay paso de `pip install` |
@@ -99,6 +102,7 @@ flowchart TD
     wapc_bench_py["bench.py"]
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
+    wapc_diff_py["diff.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
     wapc_health_py["health.py"]
@@ -137,6 +141,7 @@ flowchart TD
   wapc_cli_py --> wapc___init___py
   wapc_cli_py --> wapc_appeal_py
   wapc_cli_py --> wapc_bench_py
+  wapc_cli_py --> wapc_diff_py
   wapc_cli_py --> wapc_engine_py
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
@@ -149,6 +154,11 @@ flowchart TD
   wapc_cli_py --> wapc_server_py
   wapc_cli_py --> wapc_traffic_py
   wapc_cli_py --> wapc_traffic_rules_py
+  wapc_diff_py --> wapc___init___py
+  wapc_diff_py --> wapc_cli_py
+  wapc_diff_py --> wapc_engine_py
+  wapc_diff_py --> wapc_model_py
+  wapc_diff_py --> wapc_traffic_py
   wapc_engine_py --> wapc___init___py
   wapc_engine_py --> wapc_model_py
   wapc_engine_py --> wapc_policy_py
@@ -210,10 +220,10 @@ Un paquete, solo la biblioteca estándar, ningún servicio que ejecutar.
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
 ├── model.py        una forma para la descripción del bot, las plantillas de Meta, logs y texto
 ├── engine.py       ejecuta las reglas y construye el resultado
-├── rules.py        39 reglas de texto y descripción, cada una con su artículo y su corrección
+├── rules.py        41 reglas de texto y descripción, cada una con su artículo y su corrección
 ├── traffic_rules.py 11 reglas sobre logs de envío y de webhook
 ├── policy.py       el texto del artículo y sus enlaces, en un solo lugar
 ├── fixer.py        qué se puede reescribir con seguridad y qué no
@@ -224,6 +234,7 @@ wapc/
 ├── bench.py        la previsión medida contra las decisiones de Meta
 ├── health.py       alertas de cuenta y plantillas desde los webhooks de Meta
 ├── quiz.py         el cuestionario, convertido en especificación
+├── diff.py         qué cambió entre dos ejecuciones
 ├── i18n.py         los siete idiomas, un diccionario cada uno
 ├── server.py       la interfaz web local
 └── catalogue.py    el catálogo de reglas, generado desde las reglas
@@ -252,14 +263,13 @@ Nada de lo de abajo se declara hecho.
 - [ ] Un editor de reglas: añadir una regla con su artículo y su prueba sin tocar el motor
 - [ ] Una GitHub Action que comente los hallazgos en el pull request que cambió el texto
 - [ ] Más dialectos árabes en las reglas de texto, con el mismo estándar de evidencia
-- [ ] Un modo de diferencias: qué cambió entre dos ejecuciones del mismo bot
 
 Una guía más larga — inicio rápido, un ejemplo trabajado, las preguntas frecuentes y la resolución de problemas — está en [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Contribuir
 
 ```bash
-python3 -m unittest discover -s tests -v   # 331 pruebas, unos 10 segundos
+python3 -m unittest discover -s tests -v   # 349 pruebas, unos 10 segundos
 python3 scripts/gen_catalogue.py           # reescribe docs/rule-catalogue.md
 ```
 

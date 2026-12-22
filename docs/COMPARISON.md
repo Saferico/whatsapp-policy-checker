@@ -13,7 +13,7 @@ linked under **Sources**. Nothing here is a claim about Meta's internal review.
 | What it is | A local checker: paste a bot spec, a template set or a traffic log, get findings with the clause each one breaks | The gate every template passes through before it can be sent | A person with the policy open, checking flows one by one |
 | Where the rules come from | The published policy text, quoted in each finding, with the section link | Meta's own review, unpublished in detail | The same published text |
 | Runs offline | Yes, `python3 -m wapc`, nothing uploaded | No, it is Meta's service | Yes |
-| Finds problems before submission | Yes, 50 rules over the copy, the spec and traffic logs | Only after you submit | Only as fast as the reader |
+| Finds problems before submission | Yes, 52 rules over the copy, the spec and traffic logs | Only after you submit | Only as fast as the reader |
 | Tells you why, with the clause | Yes, the quoted clause and a fix per finding | A rejection reason, if one is given | Depends on the reader |
 | Forecasts a review outcome | A score with a rejection forecast, described as a reading of the policy, not a decision | The decision itself | No |
 | Drafts the appeal when a number is restricted | Yes, an appeal letter you fill in and send | The appeal is yours to write | Yours to write |
@@ -36,7 +36,11 @@ accuracy are the vendors' own and were not verified.
 | Fixed copy | Free, rule-based | AI, paid | In the gated report | No | No |
 | Claimed accuracy | None claimed for everyone: `wapc bench` measures it on your own export, with Meta's decision hidden | "~85%" on a 1,200-template benchmark | "roughly 92% of preventable rejections" | None stated | None stated |
 | Account alerts (restriction, ban, paused or red template, category move) | Yes, `wapc health` from your webhook log | Not on its page | Not on its page | Not on its page | No |
-| For owners with no spec | `wapc quiz` and `/quiz`: 14 questions, then the full report with clauses | No | Paste one template | No | Yes, 7 questions, a risk level |
+| Many templates at once | A CSV sheet, Meta's export or a spec, no limit | Up to 500 per run, JSON | One template | In its editor | No |
+| Local law (GDPR, LGPD, India's DPDP) | Proof of consent, with the law quoted | GDPR opt-out and LGPD, per the page | No | No | No |
+| Meta's likely rejection code per template | Yes | Yes (`metaReasonCode`) | In the gated report | No | No |
+| Change review for a pull request | `wapc diff` and the Action's `base-ref` | CI gating, per the page | No | No | No |
+| For owners with no spec | `wapc quiz` and `/quiz`: 15 questions, then the full report with clauses | No | Paste one template | No | Yes, 7 questions, a risk level |
 | Runs offline, nothing uploaded | Yes | No | No | No | No |
 
 Where they are ahead: the two template checkers publish one accuracy figure, and Apify uses an AI model for

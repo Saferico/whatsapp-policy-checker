@@ -65,6 +65,9 @@ SECTION_ORDER = (
     "Template categorization: marketing",
     "Template categorization: authentication",
     "Template review: rejection reasons",
+    "Applicable law: EU and UK GDPR",
+    "Applicable law: Brazil LGPD",
+    "Applicable law: India DPDP Act",
     "Steps to Take if Your Account is Suspended or Terminated",
 )
 
@@ -465,6 +468,52 @@ CLAUSES = {
         ),
         url=TEMPLATE_REVIEW_URL,
         paraphrase=True,
+    ),
+    "template_threat": Clause(
+        key="template_threat",
+        section="Template review: rejection reasons",
+        anchor="",
+        quote=(
+            "The content contains potentially abusive or threatening content, such as threatening a "
+            "customer with legal action or threatening to publicly shame them."
+        ),
+        url=TEMPLATE_REVIEW_URL,
+    ),
+    # --- Applicable law (Section 3 of the policy points here) ----------
+    # Section 3 asks for compliance with "all applicable local laws". These three laws
+    # put the proof of consent on the business; the quotes are the laws' own words.
+    "law_gdpr": Clause(
+        key="law_gdpr",
+        section="Applicable law: EU and UK GDPR",
+        anchor="",
+        quote=(
+            "Where processing is based on consent, the controller shall be able to demonstrate that the "
+            "data subject has consented to processing of his or her personal data. (Article 7(1))"
+        ),
+        url="https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    ),
+    "law_lgpd": Clause(
+        key="law_lgpd",
+        section="Applicable law: Brazil LGPD",
+        anchor="",
+        quote=(
+            "Cabe ao controlador o ônus da prova de que o consentimento foi obtido em conformidade com o "
+            "disposto nesta Lei. (Art. 8º, § 2º)"
+        ),
+        url="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+    ),
+    "law_dpdp": Clause(
+        key="law_dpdp",
+        section="Applicable law: India DPDP Act",
+        anchor="",
+        quote=(
+            "Where a consent given by the Data Principal is the basis of processing of personal data and a "
+            "question arises in this regard in a proceeding, the Data Fiduciary shall be obliged to prove "
+            "that a notice was given by her to the Data Principal and consent was given by such Data "
+            "Principal to the Data Fiduciary in accordance with the provisions of this Act and the rules "
+            "made thereunder. (Section 6(10))"
+        ),
+        url="https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf",
     ),
     # --- Section 2: template designated purpose ------------------------
     "platform_terms": Clause(

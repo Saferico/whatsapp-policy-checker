@@ -168,6 +168,22 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "tr": ("kazandınız", "ödülünüzü alın", "garantili getiri", "paranızı ikiye katlayın",
                "risksiz yatırım", "banka bilgilerinizi gönderin", "hesabınızı doğrulayın"),
     },
+    "threat": {
+        # Meta's template review: "threatening a customer with legal action or threatening to publicly shame them".
+        "en": ("take legal action", "legal action against you", "we will sue you", "we will take you to court",
+               "report you to the police", "file a police report against you", "publicly shame",
+               "post your name publicly", "publish your name", "tell your employer", "contact your family about your debt",
+               "blacklist you", "or face legal consequences"),
+        "ar": ("سنتخذ إجراءات قانونية", "إجراءات قانونية ضدك", "هنرفع عليك قضية", "سنرفع عليك دعوى", "هنبلغ عنك البوليس",
+               "سنبلغ الشرطة", "هنفضحك", "سنفضحك", "سننشر اسمك", "هننشر اسمك", "هنكلم شغلك", "سنتواصل مع عائلتك"),
+        "fr": ("poursuites judiciaires", "action en justice contre vous", "nous porterons plainte", "publierons votre nom"),
+        "es": ("acciones legales en su contra", "acciones legales en tu contra", "lo demandaremos", "te demandaremos",
+               "publicaremos su nombre", "publicaremos tu nombre"),
+        "pt": ("medidas judiciais contra você", "ação judicial contra você", "vamos processá-lo", "vamos te processar",
+               "publicaremos seu nome"),
+        "de": ("rechtliche schritte gegen sie", "gerichtliche schritte", "wir verklagen sie", "ihren namen veröffentlichen"),
+        "tr": ("yasal işlem başlat", "hakkınızda dava", "dava açacağız", "adınızı ifşa"),
+    },
     "consent_value": {
         "en": ("offers", "updates", "reminders", "news", "deals", "order updates"),
         "ar": ("عروض", "تحديثات", "تذكير", "أخبار", "خصومات"),

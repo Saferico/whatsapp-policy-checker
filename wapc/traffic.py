@@ -653,10 +653,17 @@ def detect(text: str) -> str:
         if _looks_like_send_record(first):
             return "sendlog"
         return "unknown"
-    header = first_line.lower()
-    if "," in header and ("ts" in header or "timestamp" in header) and (
-        "to" in header or "recipient" in header or "from" in header
-    ):
+    if "," not in first_line:
+        return "unknown"
+    # Compare whole column names: "buttons" holds "ts" and "to" as letters, and a template
+    # sheet is not a send log.
+    try:
+        columns = {cell.strip().strip('"').lower() for cell in next(csv.reader([first_line]))}
+    except (csv.Error, StopIteration):
+        return "unknown"
+    if columns & {"ts", "timestamp", "time", "sent_at"} and columns & {
+        "to", "recipient", "wa_id", "from", "number", "phone"
+    }:
         return "csv"
     return "unknown"
 

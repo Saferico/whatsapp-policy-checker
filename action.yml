@@ -31,6 +31,12 @@ inputs:
     description: Add the Markdown summary to the job summary.
     required: false
     default: "true"
+  base-ref:
+    description: >-
+      A commit or branch to compare with, such as github.event.pull_request.base.sha. The job summary then
+      shows what the change fixed and what it added. Needs the base commit in the checkout (fetch-depth 0).
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -46,11 +52,21 @@ runs:
         WAPC_PDF: ${{ inputs.pdf }}
         WAPC_LANG: ${{ inputs.lang }}
         WAPC_MARKDOWN: ${{ inputs.markdown }}
+        WAPC_BASE_REF: ${{ inputs.base-ref }}
       run: |
         set -euo pipefail
         export PYTHONPATH="${GITHUB_ACTION_PATH}${PYTHONPATH:+:$PYTHONPATH}"
         if [ "$WAPC_MARKDOWN" = "true" ]; then
           python3 -m wapc check "$WAPC_PATH" --markdown >> "$GITHUB_STEP_SUMMARY" || true
+        fi
+        if [ -n "$WAPC_BASE_REF" ]; then
+          base_file="$(mktemp)"
+          if git show "${WAPC_BASE_REF}:${WAPC_PATH}" > "$base_file" 2>/dev/null; then
+            python3 -m wapc diff "$base_file" "$WAPC_PATH" --markdown >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            echo "base-ref ${WAPC_BASE_REF} has no ${WAPC_PATH} in this checkout; skipping the diff (use fetch-depth: 0)" >&2
+          fi
+          rm -f "$base_file"
         fi
         args=(check "$WAPC_PATH" --lang "$WAPC_LANG")
         [ -n "$WAPC_FAIL_ON" ] && args+=(--fail-on "$WAPC_FAIL_ON")

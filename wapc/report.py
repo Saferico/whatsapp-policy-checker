@@ -10,7 +10,7 @@ from .engine import Result
 from .rules import SEVERITY_LABEL
 
 TOOL_NAME = "wa-policy-check"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 TALKIXA_URL = "https://talkixa.com"
 TALKIXA_LINE = (
     "We built this checker for our own WhatsApp automation at Talkixa. "
@@ -111,9 +111,10 @@ def to_text(result: Result) -> str:
                 f", Meta will likely file it as {item.predicted_category}"
                 if item.predicted_category != item.declared_category else ""
             )
+            reason = f"; likely reason code {item.likely_reason}" if item.likely_reason else ""
             lines.append(
                 f"  {item.verdict.upper():<5} {item.score:>3}/100  {item.name} "
-                f"({item.declared_category}{moved})"
+                f"({item.declared_category}{moved}{reason})"
             )
         lines.append("")
 

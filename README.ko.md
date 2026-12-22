@@ -7,9 +7,9 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-331%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-349%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
-![rules](https://img.shields.io/badge/rules-50-2ea44f)
+![rules](https://img.shields.io/badge/rules-52-2ea44f)
 
 ![로컬 웹 UI: 예제 봇을 불러오고 검사하면 결과가 나옵니다. 점수, 심각 9건, 그리고 정책 본문을 인용한 첫 지적과 수정](docs/hero.gif)
 
@@ -53,7 +53,7 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 
 | | 무엇 | 세부 |
 | --- | --- | --- |
-| 📜 | **50개 규칙 실행** | 39개는 문구와 설명에, 11개는 실제 트래픽 로그에. 모든 규칙이 적용하는 조항을 지목하고 인용하며 수정을 제시합니다. |
+| 📜 | **52개 규칙 실행** | 41개는 문구와 설명에, 11개는 실제 트래픽 로그에. 모든 규칙이 적용하는 조항을 지목하고 인용하며 수정을 제시합니다. |
 | 🧾 | **조항 인용** | 모든 지적이 정책 본문을 그대로, 그 절의 링크와 함께 가집니다. 출처는 2026년 9월 23일 갱신된 WhatsApp Business Messaging Policy, Messaging Guidelines, 또는 Meta의 템플릿 심사 문서입니다. |
 | 🧮 | **점수와 예측** | 봇은 0~100과 등급을 받습니다. 각 템플릿은 통과/경고/실패, 점수, 그리고 Meta 분류기가 붙일 가능성이 높은 카테고리를 받습니다. |
 | 🔁 | **`wapc fix`** | 안전하게 다시 쓸 수 있는 것(변수, 카테고리, 중지 문구, 옵트아웃과 사람 인계 플로, 자유 형식 대량 발송을 템플릿 초안으로)을 다시 쓰고, 당신만 고칠 수 있는 것을 나열합니다. 옵트인 기록이나 개인정보 처리방침을 만들어 내지 않습니다. |
@@ -62,10 +62,13 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 | ✉️ | **이의 제기 편지** | 당신의 지적으로 만들어지고, 항목마다 조항이 인용되며 Meta의 이의 제기 경로가 링크됩니다. |
 | 🎯 | **`wapc bench`: 확인할 수 있는 정확도** | `GET /<WABA_ID>/message_templates`로 내보낸 자신의 템플릿에 Meta의 결정을 숨긴 채 예측을 돌리고, Meta가 거절한 것 중 몇 개를 맞혔는지, 오경보, 카테고리 적중률을 거절 사유별로 보여 줍니다. [docs/BENCHMARK.md](docs/BENCHMARK.md) |
 | 🩺 | **`wapc health`: 계정 경고** | Meta가 이미 보내는 웹훅(제한, 알림, 템플릿 상태·품질·카테고리 변경, 메시지 한도)을 읽고 지금 열려 있는 문제를 나열합니다. cron용 종료 코드 포함. |
-| 📝 | **`wapc quiz`: 명세 없이** | 영어 또는 아랍어로 된 14개의 쉬운 질문. CLI나 웹 UI의 `/quiz`에서 답하면 답이 명세가 되고 모든 규칙으로 검사됩니다. |
+| 📝 | **`wapc quiz`: 명세 없이** | 도구의 일곱 언어로 된 15개의 쉬운 질문. CLI나 웹 UI의 `/quiz`에서 답하면 답이 명세가 되고 모든 규칙으로 검사됩니다. |
+| 🧾 | **템플릿 시트** | `name`, `category`, `body`와 선택 열 `header`, `footer`, `buttons`, `examples`가 있는 CSV(쉼표, 세미콜론, 탭)를 템플릿 묶음으로 읽습니다. |
+| ⚖️ | **각국의 동의 법** | EU·EEA·영국, 브라질, 인도 대상 마케팅에서 기록 없는 옵트인을 법 조문과 함께 지적합니다: GDPR 제7조 1항, LGPD 제8조 2항, DPDP법 제6조 10항. |
+| 🔀 | **`wapc diff`** | 두 버전 사이에 고쳐진, 새로 생긴, 아직 남은 지적을 풀 리퀘스트용으로 보여 줍니다. Action에서는 `base-ref`로 씁니다. 거절이 예상되는 템플릿에는 Meta가 줄 법한 거절 코드도 표시합니다. |
 | 📈 | **품질 모델** | 트래픽 로그에서: 계정이 어느 쪽으로 움직이는지, 품질, 한도, 요인. 어디서나 모델이라고 표시하고 Meta의 판정이라고 쓰지 않습니다. |
 | 🖥️ | **네 가지 출력** | 터미널 텍스트, JSON, PR 코멘트용 Markdown, GitHub 코드 스캔용 SARIF, 그리고 독립 HTML 보고서와 PDF. |
-| 🧪 | **331개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
+| 🧪 | **349개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
 
 규칙 카탈로그는 규칙에서 생성되며, 어떤 절이 규칙을 잃으면 실패하는 테스트가 있습니다: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -75,13 +78,13 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 
 | 항목 | 수치 | 측정 방법 |
 | --- | --- | --- |
-| 테스트 묶음 | **331개 테스트, 10.1초** | `python3 -m unittest discover -s tests` 자체 측정 |
-| 예제 봇 검사 | **85 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
-| webhook 로그 스캔 | **75 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF 보고서 | **138 ms**, 117,073바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
-| 규칙 | **50** — 문구 규칙 39, 트래픽 규칙 11 | 테스트 묶음이 `wapc/rules.py`와 `wapc/traffic_rules.py`에서 셈 |
+| 테스트 묶음 | **349개 테스트, 10.1초** | `python3 -m unittest discover -s tests` 자체 측정 |
+| 예제 봇 검사 | **99 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
+| webhook 로그 스캔 | **84 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF 보고서 | **137 ms**, 117,091바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
+| 규칙 | **52** — 문구 규칙 41, 트래픽 규칙 11 | 테스트 묶음이 `wapc/rules.py`와 `wapc/traffic_rules.py`에서 셈 |
 | 언어 | **7** | `wapc/i18n.py`. 이의 제기 편지도 같은 일곱 언어 |
-| 코드 | `wapc/`에 **11,145줄** 파이썬, 테스트 2,987줄 | 각각 `wc -l` |
+| 코드 | `wapc/`에 **11,873줄** 파이썬, 테스트 3,183줄 | 각각 `wc -l` |
 | 실행 시 의존성 | **0** | `pyproject.toml`의 `dependencies`가 비어 있음. `pip install` 단계 없음 |
 
 기계: Intel Xeon 2.10 GHz 4 vCPU, 메모리 15 GB, Linux 6.18, Python 3.10.20.
@@ -99,6 +102,7 @@ flowchart TD
     wapc_bench_py["bench.py"]
     wapc_catalogue_py["catalogue.py"]
     wapc_cli_py["cli.py"]
+    wapc_diff_py["diff.py"]
     wapc_engine_py["engine.py"]
     wapc_fixer_py["fixer.py"]
     wapc_health_py["health.py"]
@@ -137,6 +141,7 @@ flowchart TD
   wapc_cli_py --> wapc___init___py
   wapc_cli_py --> wapc_appeal_py
   wapc_cli_py --> wapc_bench_py
+  wapc_cli_py --> wapc_diff_py
   wapc_cli_py --> wapc_engine_py
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
@@ -149,6 +154,11 @@ flowchart TD
   wapc_cli_py --> wapc_server_py
   wapc_cli_py --> wapc_traffic_py
   wapc_cli_py --> wapc_traffic_rules_py
+  wapc_diff_py --> wapc___init___py
+  wapc_diff_py --> wapc_cli_py
+  wapc_diff_py --> wapc_engine_py
+  wapc_diff_py --> wapc_model_py
+  wapc_diff_py --> wapc_traffic_py
   wapc_engine_py --> wapc___init___py
   wapc_engine_py --> wapc_model_py
   wapc_engine_py --> wapc_policy_py
@@ -210,10 +220,10 @@ flowchart TD
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
 ├── model.py        봇 설명, Meta 템플릿 JSON, 로그, 일반 텍스트를 하나의 형태로
 ├── engine.py       규칙을 돌려 결과를 만듦
-├── rules.py        문구와 설명에 대한 39개 규칙, 각각 조항과 수정 포함
+├── rules.py        문구와 설명에 대한 41개 규칙, 각각 조항과 수정 포함
 ├── traffic_rules.py 실제 발송·webhook 로그에 대한 11개 규칙
 ├── policy.py       조항 본문과 링크를 한곳에
 ├── fixer.py        안전하게 다시 쓸 수 있는 것과 없는 것
@@ -224,6 +234,7 @@ wapc/
 ├── bench.py        Meta의 결정에 대한 예측 측정
 ├── health.py       Meta 웹훅에서 나오는 계정과 템플릿 경고
 ├── quiz.py         질문지를 명세로 변환
+├── diff.py         두 실행 사이의 변화
 ├── i18n.py         일곱 언어, 언어마다 사전 하나
 ├── server.py       로컬 웹 UI
 └── catalogue.py    규칙 카탈로그, 규칙에서 생성
@@ -252,14 +263,13 @@ wapc/
 - [ ] 규칙 편집기: 조항과 테스트를 붙여 규칙을 추가하고 엔진은 건드리지 않기
 - [ ] 문구를 바꾼 pull request에 지적을 코멘트하는 GitHub Action
 - [ ] 문구 규칙의 아랍어 방언 늘리기, 증거 기준은 그대로
-- [ ] 차이 모드: 같은 봇의 두 실행 사이에 무엇이 바뀌었는지
 
 더 긴 안내서(빠른 시작, 실제 예, FAQ, 문제 해결)는 [docs/GUIDE.md](docs/GUIDE.md)에 있습니다.
 
 ## 기여
 
 ```bash
-python3 -m unittest discover -s tests -v   # 331개 테스트, 약 10초
+python3 -m unittest discover -s tests -v   # 349개 테스트, 약 10초
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md를 다시 씀
 ```
 

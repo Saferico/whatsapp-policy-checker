@@ -40,3 +40,11 @@ jobs:
           path: samples/webhook-log.jsonl
           fail-on: ""
           lang: en
+      - name: Run the action with a base to compare against
+        uses: ./
+        with:
+          path: samples/templates.csv
+          fail-on: ""
+          base-ref: HEAD
+      - name: The job summary has the diff
+        run: grep -q "what this change did" "$GITHUB_STEP_SUMMARY"
