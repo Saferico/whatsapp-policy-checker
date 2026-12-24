@@ -65,6 +65,7 @@ SECTION_ORDER = (
     "Template categorization: marketing",
     "Template categorization: authentication",
     "Template review: rejection reasons",
+    "Template types: carousel and limited-time offer",
     "Applicable law: EU and UK GDPR",
     "Applicable law: Brazil LGPD",
     "Applicable law: India DPDP Act",
@@ -468,6 +469,28 @@ CLAUSES = {
         ),
         url=TEMPLATE_REVIEW_URL,
         paraphrase=True,
+    ),
+    "template_carousel": Clause(
+        key="template_carousel",
+        section="Template types: carousel and limited-time offer",
+        anchor="",
+        quote=(
+            "All cards defined on a template must have the same components."
+        ),
+        url=(
+            "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/"
+            "marketing-templates/media-card-carousel-templates/"
+        ),
+    ),
+    "template_lto": Clause(
+        key="template_lto",
+        section="Template types: carousel and limited-time offer",
+        anchor="",
+        quote="Only templates categorized as MARKETING are supported. Footer components are not supported.",
+        url=(
+            "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/"
+            "marketing-templates/limited-time-offer-templates"
+        ),
     ),
     "template_threat": Clause(
         key="template_threat",

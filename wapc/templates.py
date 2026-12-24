@@ -171,7 +171,7 @@ REVIEW_REJECT_RULES = {
     "template_variables", "template_limits", "template_category", "template_duplicate",
     "payment_data", "id_data", "deceptive_copy", "spam_fraud", "impersonation",
     "offensive_content", "discrimination", "prohibited_vertical", "commerce_prohibited",
-    "political_use", "gambling_permission", "threatening_content",
+    "political_use", "gambling_permission", "threatening_content", "template_carousel", "template_offer",
 }
 
 
@@ -180,6 +180,7 @@ REVIEW_REJECT_RULES = {
 META_REASON_BY_RULE = {
     "template_variables": "INVALID_FORMAT", "template_limits": "INVALID_FORMAT",
     "template_format": "INVALID_FORMAT", "template_samples": "INVALID_FORMAT",
+    "template_carousel": "INVALID_FORMAT", "template_offer": "INVALID_FORMAT",
     "template_category": "INCORRECT_CATEGORY",
     "spam_fraud": "SCAM", "deceptive_copy": "SCAM", "impersonation": "SCAM",
     "payment_data": "SCAM", "id_data": "SCAM",

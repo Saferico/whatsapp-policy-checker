@@ -93,6 +93,22 @@ that body to `POST /<WABA_ID>/message_templates` yourself.
 **Fixing a sheet:** `python3 -m wapc fix templates.csv > fixed.csv` writes the sheet back with what can be fixed
 safely, and lists on the terminal what only you can change.
 
+**Watching the account live:** run the server where Meta can reach it, with your app secret and a verify token
+of your choosing in the environment:
+
+```bash
+export WAPC_APP_SECRET=...        # App settings > Basic > App secret
+export WAPC_VERIFY_TOKEN=...      # any string; type the same one in Meta's webhook settings
+export WAPC_DASHBOARD_TOKEN=...   # needed to open /dashboard from another machine
+python3 -m wapc serve --host 0.0.0.0 --webhook-log hooks.jsonl
+```
+
+Set the callback URL in your Meta app to `https://<your host>/webhook` (behind HTTPS, as Meta requires) and
+subscribe to `messages`, `account_update`, `account_alerts` and the template fields. Payloads with a wrong
+signature are refused. Open `/dashboard?token=...` to see account health and the traffic rules on what came in;
+the same file works with `wapc health` and `wapc scan`. The log holds your customers' numbers and messages, so keep
+it where you keep other customer data.
+
 **How right is the forecast:** `python3 -m wapc bench templates.json` on your own export. See
 [BENCHMARK.md](BENCHMARK.md).
 
@@ -107,8 +123,8 @@ No. Only Meta approves templates and only Meta restricts numbers. This is a read
 **Why is the quoted clause in English when the report is in Arabic?**
 Because that is the text you have to answer to. The tool's own words are translated into all seven languages; the policy text is quoted as published.
 
-**What are the 52 rules?**
-41 on the copy and the spec, 11 on real traffic logs. [rule-catalogue.md](rule-catalogue.md) lists every one by policy section with its quote and link, and a test fails when a section loses its rule.
+**What are the 54 rules?**
+43 on the copy and the spec, 11 on real traffic logs. [rule-catalogue.md](rule-catalogue.md) lists every one by policy section with its quote and link, and a test fails when a section loses its rule.
 
 **What does the 0-100 score mean?**
 It is a summary of the findings, weighted by severity, so you can track progress between runs. It is not a Meta rating and it does not predict a ban.

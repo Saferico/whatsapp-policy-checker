@@ -7,9 +7,9 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-365%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
-![rules](https://img.shields.io/badge/rules-52-2ea44f)
+![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
 ![واجهة الويب المحلية: يُحمَّل البوت النموذجي ويُفحص، فتظهر النتائج — درجة، وتسع ملاحظات حرجة، وأول ملاحظة مع نص السياسة المقتبس والإصلاح](docs/hero.gif)
 
@@ -53,7 +53,7 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | | ما | التفصيل |
 | --- | --- | --- |
-| 📜 | **يشغّل 52 قاعدة** | 41 على النص والوصف، و11 على سجلات الحركة. كل قاعدة تسمّي البند الذي تفرضه، وتقتبسه، وتعطي إصلاحًا. |
+| 📜 | **يشغّل 54 قاعدة** | 43 على النص والوصف، و11 على سجلات الحركة. كل قاعدة تسمّي البند الذي تفرضه، وتقتبسه، وتعطي إصلاحًا. |
 | 🧾 | **البند مقتبسًا** | كل ملاحظة تحمل نص السياسة كلمة بكلمة ورابطًا إلى البند، من سياسة WhatsApp Business Messaging المحدَّثة في 23 سبتمبر 2026، أو إرشادات المراسلة، أو مستندات مراجعة القوالب. |
 | 🧮 | **درجة وتوقع** | البوت يأخذ درجة من 100 وتقديرًا؛ وكل قالب يأخذ نجاح / تحذير / فشل، ودرجة، والتصنيف الذي سيسجّله مصنّف Meta على الأرجح. |
 | 🔁 | **`wapc fix`** | يعيد كتابة ما يمكن إعادة كتابته بأمان (المتغيّرات، والتصنيفات، وأسطر الإيقاف، وتدفقات إلغاء الاشتراك والتحويل لإنسان، والبث الحر الذي يصبح مسودة قالب) ويسرد ما لا يستطيع أحد غيرك إصلاحه. لا يخترع سجل موافقة ولا سياسة خصوصية. |
@@ -68,9 +68,11 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | 🔀 | **`wapc diff`** | الملاحظات التي أُصلحت والجديدة والتي ما زالت مفتوحة بين نسختين من الوصف أو الجدول أو السجل، لطلب الدمج، ويعرضها الـAction في ملخص المهمة مع `base-ref`. ويذكر كل قالب يُتوقَّع رفضه رمز الرفض الذي يُرجَّح أن تعطيه Meta. |
 | ✍️ | **محرر القوالب** | `/editor` في واجهة الويب: اكتب القالب وشاهده على شاشة هاتف أثناء الكتابة، بتنسيق واتساب والقيم التجريبية. وتحت الهاتف: التوقع، والفئة التي يُرجَّح أن تصنّفه Meta فيها، ورمز الرفض المرجَّح، وكل ملاحظة مع إصلاحها، ونسخة أكثر أمانًا، وJSON الجاهز لطلب Meta `POST /<WABA_ID>/message_templates`. |
 | 🇮🇳 | **النص بالهندية** | تقرأ قواعد النص الهندية أيضًا: العروض والاحتيال والتهديد وطلب أرقام البطاقات وبطاقة آدهار وسطر الإيقاف. وتبقى التقارير باللغات السبع. |
+| 🎠 | **قوالب الكاروسيل والعروض لفترة محدودة** | تُقرأ وتُفحص كاروسيلات البطاقات (من 2 إلى 10 بطاقات، بنفس الأجزاء، ونص بطاقة حتى 160 حرفًا، وأزرار حتى 25 حرفًا) وقوالب العروض المحدودة (سطر عرض حتى 16 حرفًا، ونص حتى 600، وبلا تذييل)، ويدخل نص البطاقات والعرض في كل قواعد النص. |
+| 📡 | **مستقبِل webhooks خاص بك** | `wapc serve --webhook-log hooks.jsonl` يجيب على تحقق الاشتراك من Meta، ويتحقق من توقيع `X-Hub-Signature-256` لكل رسالة بسر تطبيقك، ويحفظ السجل على جهازك، ويعرض صحة الحساب وقواعد الحركة في `/dashboard`. تُقرأ الأسرار من متغيرات البيئة فقط. |
 | 📈 | **نموذج جودة** | من سجل حركة: إلى أين يتجه الحساب، والجودة، والحد، والأسباب — موسومًا في كل مكان كنموذج، لا كحكم من Meta. |
 | 🖥️ | **أربعة مخرجات** | نص للطرفية، وJSON، وMarkdown لتعليق PR، وSARIF لفحص كود GitHub، مع تقرير HTML مستقل وPDF. |
-| 🧪 | **365 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
+| 🧪 | **380 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
 
 كتالوج القواعد، مولَّد من القواعد مع اختبار يفشل عندما يفقد بندٌ قاعدته: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -80,16 +82,16 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | ما | الرقم | كيف قيس |
 | --- | --- | --- |
-| حزمة الاختبارات | **365 اختبارًا، 14.6 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
-| فحص البوت النموذجي | **140 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
-| فحص سجل webhook | **114 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| تقرير PDF | **210 مللي ثانية**، 117,092 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
-| القواعد | **52** — 41 قاعدة نص و11 قاعدة حركة | تُعدّ من `wapc/rules.py` و`wapc/traffic_rules.py` بواسطة حزمة الاختبارات |
+| حزمة الاختبارات | **380 اختبارًا، 10.5 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
+| فحص البوت النموذجي | **78 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
+| فحص سجل webhook | **64 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| تقرير PDF | **113 مللي ثانية**، 117,089 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
+| القواعد | **54** — 43 قاعدة نص و11 قاعدة حركة | تُعدّ من `wapc/rules.py` و`wapc/traffic_rules.py` بواسطة حزمة الاختبارات |
 | اللغات | **7** | `wapc/i18n.py`؛ وخطاب الاعتراض يتحدث السبع نفسها |
-| الكود | **12,386 سطرًا** بايثون في `wapc/`، و3,366 سطرًا من الاختبارات | `wc -l` على كل منها |
+| الكود | **12,830 سطرًا** بايثون في `wapc/`، و3,574 سطرًا من الاختبارات | `wc -l` على كل منها |
 | اعتمادات التشغيل | **0** | قائمة `dependencies` في `pyproject.toml` فارغة؛ ولا خطوة `pip install` |
 
-الجهاز: أربع أنوية على Intel Xeon بتردد 2.80 جيجاهرتز، ذاكرة 15 جيجابايت، Linux 6.18، Python 3.10.20.
+الجهاز: أربع أنوية على Intel Xeon بتردد 2.30 جيجاهرتز، ذاكرة 15 جيجابايت، Linux 6.18، Python 3.10.20.
 
 ## كيف يعمل
 
@@ -115,6 +117,7 @@ flowchart TD
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
+    wapc_receiver_py["receiver.py"]
     wapc_report_py["report.py"]
     wapc_risk_py["risk.py"]
     wapc_rules_py["rules.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
+  wapc_cli_py --> wapc_receiver_py
   wapc_cli_py --> wapc_report_py
   wapc_cli_py --> wapc_rules_py
   wapc_cli_py --> wapc_server_py
@@ -186,6 +190,11 @@ flowchart TD
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
   wapc_pdf_py --> wapc_report_py
+  wapc_receiver_py --> wapc___init___py
+  wapc_receiver_py --> wapc_engine_py
+  wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_report_py
+  wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
   wapc_report_py --> wapc_engine_py
   wapc_report_py --> wapc_i18n_py
@@ -209,6 +218,7 @@ flowchart TD
   wapc_server_py --> wapc_pdf_py
   wapc_server_py --> wapc_policy_py
   wapc_server_py --> wapc_quiz_py
+  wapc_server_py --> wapc_receiver_py
   wapc_server_py --> wapc_report_py
   wapc_server_py --> wapc_rules_py
   wapc_server_py --> wapc_traffic_py
@@ -233,7 +243,7 @@ wapc/
 ├── cli.py          check وscan وfix وserve وappeal وbench وhealth وquiz وdiff وrules
 ├── model.py        شكل واحد لوصف بوت وقالب Meta والسجلات والنص العادي
 ├── engine.py       يشغّل القواعد ويبني النتيجة
-├── rules.py        41 قاعدة نص ووصف، لكل منها بندها وإصلاحها
+├── rules.py        43 قاعدة نص ووصف، لكل منها بندها وإصلاحها
 ├── traffic_rules.py 11 قاعدة على سجلات الإرسال والـwebhook
 ├── policy.py       نص البند وروابطه في مكان واحد
 ├── fixer.py        ما يمكن إعادة كتابته بأمان، وما لا يمكن
@@ -246,6 +256,7 @@ wapc/
 ├── quiz.py         الاستبيان، محوَّلًا إلى وصف بوت
 ├── diff.py         ما تغيّر بين تشغيلين
 ├── editor.py       محرر القوالب ومعاينة الهاتف
+├── receiver.py     مستقبِل الـwebhooks ولوحته
 ├── i18n.py         اللغات السبع، قاموس لكل لغة
 ├── server.py       واجهة الويب المحلية
 └── catalogue.py    كتالوج القواعد، مولَّد من القواعد
@@ -280,7 +291,7 @@ wapc/
 ## المساهمة
 
 ```bash
-python3 -m unittest discover -s tests -v   # 365 اختبارًا، نحو 15 ثانية
+python3 -m unittest discover -s tests -v   # 380 اختبارًا، نحو 11 ثانية
 python3 scripts/gen_catalogue.py           # يعيد كتابة docs/rule-catalogue.md
 ```
 

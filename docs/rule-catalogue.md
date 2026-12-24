@@ -1,6 +1,6 @@
 # Rule catalogue
 
-41 copy rules and 11 traffic rules, 52 in all. Every rule names the clause it enforces, quotes that clause verbatim, and gives a fix. The quotes below are Meta's own words, read from [the WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/) (last updated 2026-09-23) and the [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines).
+43 copy rules and 11 traffic rules, 54 in all. Every rule names the clause it enforces, quotes that clause verbatim, and gives a fix. The quotes below are Meta's own words, read from [the WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/) (last updated 2026-09-23) and the [WhatsApp Messaging Guidelines](https://www.whatsapp.com/legal/messaging-guidelines).
 
 This page is generated from the rules by `scripts/gen_catalogue.py`. `tests/test_coverage.py` fails when it is out of date, and when a section of the policy has no rule behind it.
 
@@ -26,6 +26,7 @@ This page is generated from the rules by `scripts/gen_catalogue.py`. `tests/test
 | Template categorization: marketing | 1 | `template_category` |
 | Template categorization: authentication | 1 | `template_category` |
 | Template review: rejection reasons | 3 | `template_links`, `template_duplicate`, `threatening_content` |
+| Template types: carousel and limited-time offer | 2 | `template_carousel`, `template_offer` |
 | Applicable law: EU and UK GDPR | 1 | `consent_proof` |
 | Applicable law: Brazil LGPD | 1 | `consent_proof` |
 | Applicable law: India DPDP Act | 1 | `consent_proof` |
@@ -360,6 +361,22 @@ This page is generated from the rules by `scripts/gen_catalogue.py`. `tests/test
 - Clause: [template_threat](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-review/)
 
 > The content contains potentially abusive or threatening content, such as threatening a customer with legal action or threatening to publicly shame them.
+
+## Template types: carousel and limited-time offer
+
+### `template_carousel`: Carousel templates
+
+- Severity: **High**
+- Clause: [template_carousel](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/media-card-carousel-templates/)
+
+> All cards defined on a template must have the same components.
+
+### `template_offer`: Limited-time offers
+
+- Severity: **High**
+- Clause: [template_lto](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/limited-time-offer-templates)
+
+> Only templates categorized as MARKETING are supported. Footer components are not supported.
 
 ## Applicable law: EU and UK GDPR
 

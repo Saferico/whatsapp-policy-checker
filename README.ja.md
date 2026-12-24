@@ -7,9 +7,9 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-365%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
-![rules](https://img.shields.io/badge/rules-52-2ea44f)
+![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
 ![ローカルの Web UI：サンプルのボットを読み込み、チェックすると結果が出る。スコア、重大 9 件、そしてポリシー本文を引用した最初の指摘と修正](docs/hero.gif)
 
@@ -53,7 +53,7 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 
 | | 何 | 詳細 |
 | --- | --- | --- |
-| 📜 | **52 のルールを実行** | 41 は文面と仕様に、11 は実際のトラフィックログに。どのルールも、適用する条項を名指しし、引用し、修正を示します。 |
+| 📜 | **54 のルールを実行** | 43 は文面と仕様に、11 は実際のトラフィックログに。どのルールも、適用する条項を名指しし、引用し、修正を示します。 |
 | 🧾 | **条項を引用** | 各指摘はポリシー本文を逐語で、その節へのリンク付きで持ちます。出典は 2026 年 9 月 23 日更新の WhatsApp Business Messaging Policy、Messaging Guidelines、または Meta のテンプレート審査文書です。 |
 | 🧮 | **スコアと予測** | ボットは 0〜100 と評価を得ます。各テンプレートは通過／警告／失敗、スコア、そして Meta の分類器がおそらく付けるカテゴリを得ます。 |
 | 🔁 | **`wapc fix`** | 安全に書き換えられるもの（プレースホルダ、カテゴリ、停止語、オプトアウトと人への引き継ぎのフロー、自由文の一斉配信をテンプレート草案に）を書き換え、あなたにしか直せないものを列挙します。オプトインの記録やプライバシーポリシーを捏造することはありません。 |
@@ -68,9 +68,11 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 | 🔀 | **`wapc diff`** | 2 つの版の間で直った指摘、新しい指摘、残っている指摘をプルリクエスト向けに表示。Action では `base-ref` で使えます。却下予測のテンプレートには、Meta が付けそうな却下コードも示します。 |
 | ✍️ | **テンプレートエディター** | ウェブ UI の `/editor`：入力しながらスマホ表示で確認でき、その下に予測、Meta が付けそうなカテゴリーと却下コード、指摘と修正、より安全な書き換え、Meta の `POST /<WABA_ID>/message_templates` にそのまま送れる JSON を表示します。 |
 | 🇮🇳 | **ヒンディー語の文面** | 文面ルールはヒンディー語も読みます：特典、詐欺、脅し、カード番号や Aadhaar の要求、配信停止の案内。レポートは 7 言語のままです。 |
+| 🎠 | **カルーセルと期間限定オファーのテンプレート** | カードカルーセル（2〜10 枚、全カード同じ構成、本文 160 文字、ボタン 25 文字）と期間限定オファー（オファー行 16 文字、本文 600 文字、フッターなし）を読み取って確認します。 |
+| 📡 | **自前の webhook 受信** | `wapc serve --webhook-log hooks.jsonl` が Meta の購読確認に応答し、各ペイロードの `X-Hub-Signature-256` をアプリシークレットで検証、ログを手元のディスクに保存し、`/dashboard` でアカウントの状態を表示します。 |
 | 📈 | **品質モデル** | トラフィックログから：アカウントがどちらへ動いているか、品質、上限、要因。どこでもモデルと明記し、Meta の判定とは書きません。 |
 | 🖥️ | **4 つの出力** | ターミナル用テキスト、JSON、PR コメント用 Markdown、GitHub コードスキャン用 SARIF、さらに単体の HTML レポートと PDF。 |
-| 🧪 | **365 のテスト** | ルール、エンジン、PDF、トラフィック、翻訳、Web UI、そして README とコードでルール数が食い違うと失敗するテスト。 |
+| 🧪 | **380 のテスト** | ルール、エンジン、PDF、トラフィック、翻訳、Web UI、そして README とコードでルール数が食い違うと失敗するテスト。 |
 
 ルールのカタログはルールから生成し、ある節がルールを失うと失敗するテストがあります：[docs/rule-catalogue.md](docs/rule-catalogue.md)。
 
@@ -80,16 +82,16 @@ Python 3.10 以上。`pip install` も、ダウンロードする依存も、ビ
 
 | 項目 | 数値 | 測り方 |
 | --- | --- | --- |
-| テストスイート | **365 テスト、14.6 秒** | `python3 -m unittest discover -s tests` 自身の計測 |
-| サンプルボットのチェック | **140 ms**（5 回の中央値） | `python3 -m wapc check samples/nile-home-bot.json`、実時間、冷えたインタプリタ |
-| webhook ログのスキャン | **114 ms**（5 回の中央値） | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF レポート | **210 ms**、117,092 バイト | `--pdf`、実時間。埋め込みフォントのサブセットを含む 9 ページ |
-| ルール | **52** — 文面ルール 41、トラフィックルール 11 | テストスイートが `wapc/rules.py` と `wapc/traffic_rules.py` から数えた |
+| テストスイート | **380 テスト、10.5 秒** | `python3 -m unittest discover -s tests` 自身の計測 |
+| サンプルボットのチェック | **78 ms**（5 回の中央値） | `python3 -m wapc check samples/nile-home-bot.json`、実時間、冷えたインタプリタ |
+| webhook ログのスキャン | **64 ms**（5 回の中央値） | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF レポート | **113 ms**、117,089 バイト | `--pdf`、実時間。埋め込みフォントのサブセットを含む 9 ページ |
+| ルール | **54** — 文面ルール 43、トラフィックルール 11 | テストスイートが `wapc/rules.py` と `wapc/traffic_rules.py` から数えた |
 | 言語 | **7** | `wapc/i18n.py`。異議申し立ての手紙も同じ 7 言語 |
-| コード | `wapc/` に **12,386 行**の Python、テスト 3,366 行 | それぞれ `wc -l` |
+| コード | `wapc/` に **12,830 行**の Python、テスト 3,574 行 | それぞれ `wc -l` |
 | 実行時依存 | **0** | `pyproject.toml` の `dependencies` は空。`pip install` の手順はありません |
 
-マシン：Intel Xeon 2.80 GHz の 4 vCPU、メモリ 15 GB、Linux 6.18、Python 3.10.20。
+マシン：Intel Xeon 2.30 GHz の 4 vCPU、メモリ 15 GB、Linux 6.18、Python 3.10.20。
 
 ## 仕組み
 
@@ -115,6 +117,7 @@ flowchart TD
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
+    wapc_receiver_py["receiver.py"]
     wapc_report_py["report.py"]
     wapc_risk_py["risk.py"]
     wapc_rules_py["rules.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
+  wapc_cli_py --> wapc_receiver_py
   wapc_cli_py --> wapc_report_py
   wapc_cli_py --> wapc_rules_py
   wapc_cli_py --> wapc_server_py
@@ -186,6 +190,11 @@ flowchart TD
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
   wapc_pdf_py --> wapc_report_py
+  wapc_receiver_py --> wapc___init___py
+  wapc_receiver_py --> wapc_engine_py
+  wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_report_py
+  wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
   wapc_report_py --> wapc_engine_py
   wapc_report_py --> wapc_i18n_py
@@ -209,6 +218,7 @@ flowchart TD
   wapc_server_py --> wapc_pdf_py
   wapc_server_py --> wapc_policy_py
   wapc_server_py --> wapc_quiz_py
+  wapc_server_py --> wapc_receiver_py
   wapc_server_py --> wapc_report_py
   wapc_server_py --> wapc_rules_py
   wapc_server_py --> wapc_traffic_py
@@ -233,7 +243,7 @@ wapc/
 ├── cli.py          check、scan、fix、serve、appeal、bench、health、quiz、diff、rules
 ├── model.py        ボット仕様、Meta のテンプレート JSON、ログ、プレーンテキストを 1 つの形に
 ├── engine.py       ルールを走らせて結果を組み立てる
-├── rules.py        文面と仕様の 41 ルール、それぞれ条項と修正付き
+├── rules.py        文面と仕様の 43 ルール、それぞれ条項と修正付き
 ├── traffic_rules.py 実際の送信ログと webhook ログに対する 11 ルール
 ├── policy.py       条項の本文とリンクを 1 か所に
 ├── fixer.py        安全に書き換えられるもの、できないもの
@@ -246,6 +256,7 @@ wapc/
 ├── quiz.py         質問票を仕様に変換
 ├── diff.py         2 回の実行の差分
 ├── editor.py       テンプレートエディターとスマホ表示
+├── receiver.py     自前の webhook 受信とダッシュボード
 ├── i18n.py         7 言語、言語ごとに 1 つの辞書
 ├── server.py       ローカル Web UI
 └── catalogue.py    ルールカタログ、ルールから生成
@@ -280,7 +291,7 @@ wapc/
 ## コントリビュート
 
 ```bash
-python3 -m unittest discover -s tests -v   # 365 テスト、約 15 秒
+python3 -m unittest discover -s tests -v   # 380 テスト、約 11 秒
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md を書き換え
 ```
 

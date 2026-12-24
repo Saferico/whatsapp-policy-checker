@@ -288,6 +288,14 @@ RULES_AR: dict[str, tuple[str, str]] = {
         "تهديد بقضية أو فضيحة",
         "قول الحقيقة والخطوة الجاية من غير تهديد: \"المبلغ {{1}} كان مستحق يوم {{2}}. ادفع من هنا أو رد علينا نتفق على ميعاد.\" مراجعة Meta بترفض التهديد بالقضايا أو التشهير.",
     ),
+    "template_carousel": (
+        "قالب كاروسيل مخالف لقواعد البطاقات",
+        "خلي كل البطاقات بنفس الأجزاء وبنفس الترتيب: صورة أو فيديو بملف مثال، ونص بطاقة لحد 160 حرف، ونفس زرار أو اتنين (رد سريع أو لينك أو تليفون، 25 حرف بالكتير). من 2 لـ 10 بطاقات وفئة marketing.",
+    ),
+    "template_offer": (
+        "قالب عرض لفترة محدودة مخالف لقواعد العرض",
+        "سطر العرض لحد 16 حرف، والنص لحد 600، وكود الخصم في المثال لحد 15، واسم زرار اللينك لحد 25. فئة marketing، من غير تذييل، والعنوان صورة أو فيديو لو موجود.",
+    ),
     "consent_proof": (
         "موافقة من غير سجل في بلد لازم تثبتها فيه",
         "احتفظ بسجل لكل موافقة: الرقم والتاريخ والوقت والمكان اللي اتاخدت منه وتغطي إيه، وميعاد أي إلغاء. القانون بيحط الإثبات عليك مش على العميل.",
@@ -518,6 +526,8 @@ RULES_FR: dict[str, tuple[str, str]] = {
     "template_utility_specific": ("Modèle utilitaire sans transaction", "Nommez la commande, le montant ou la date, sinon il sera reclassé en marketing."),
     "spam_fraud": ("Message frauduleux", "Supprimez cette ligne: gains garantis et demandes de coordonnées bancaires font bloquer et signaler."),
     "threatening_content": ("Menace de poursuites ou d'humiliation", "Donnez le fait et l'étape suivante sans menace ; la revue de Meta rejette les menaces de poursuites ou d'exposition publique."),
+    "template_carousel": ("Carrousel hors des règles des cartes", "Mêmes éléments sur chaque carte : image ou vidéo avec un fichier d'exemple, corps de 160 caractères au plus, mêmes boutons (25 caractères), 2 à 10 cartes, catégorie marketing."),
+    "template_offer": ("Offre limitée hors des règles", "Offre de 16 caractères, corps de 600, code de 15, libellé URL de 25 ; catégorie marketing, sans pied de page."),
     "consent_proof": ("Consentement sans preuve là où la loi l'exige", "Conservez pour chaque consentement le numéro, la date, la source, la portée et tout retrait : la preuve vous incombe."),
 }
 
@@ -562,6 +572,8 @@ RULES_ES: dict[str, tuple[str, str]] = {
     "template_utility_specific": ("Plantilla utility sin transacción", "Nombra el pedido, el importe o la fecha, o la reclasificarán como marketing."),
     "spam_fraud": ("Mensaje fraudulento", "Borra esa línea: ganancias garantizadas y datos bancarios provocan bloqueos y reportes."),
     "threatening_content": ("Amenaza legal o de exposición pública", "Da el hecho y el siguiente paso sin amenazar; la revisión de Meta rechaza amenazas de acciones legales o de exponer al cliente."),
+    "template_carousel": ("Carrusel fuera de las reglas de tarjetas", "Las mismas partes en cada tarjeta: imagen o video con archivo de ejemplo, cuerpo de hasta 160 caracteres, los mismos botones (25 caracteres), de 2 a 10 tarjetas, categoría marketing."),
+    "template_offer": ("Oferta por tiempo limitado fuera de las reglas", "Oferta de 16 caracteres, cuerpo de 600, código de 15, etiqueta URL de 25; categoría marketing, sin pie."),
     "consent_proof": ("Consentimiento sin registro donde la ley exige probarlo", "Guarda por cada consentimiento el número, la fecha, el origen, el alcance y cualquier baja: la prueba te corresponde."),
 }
 
@@ -606,6 +618,8 @@ RULES_PT: dict[str, tuple[str, str]] = {
     "template_utility_specific": ("Modelo utility sem transação", "Nomeie o pedido, o valor ou a data, ou será reclassificado como marketing."),
     "spam_fraud": ("Mensagem fraudulenta", "Apague essa linha: retornos garantidos e dados bancários geram bloqueios e denúncias."),
     "threatening_content": ("Ameaça judicial ou de exposição", "Diga o fato e o próximo passo sem ameaça; a revisão da Meta rejeita ameaças de ação judicial ou de expor o cliente."),
+    "template_carousel": ("Carrossel fora das regras dos cartões", "As mesmas partes em cada cartão: imagem ou vídeo com arquivo de exemplo, corpo de até 160 caracteres, os mesmos botões (25 caracteres), de 2 a 10 cartões, categoria marketing."),
+    "template_offer": ("Oferta por tempo limitado fora das regras", "Oferta de 16 caracteres, corpo de 600, código de 15, rótulo de URL de 25; categoria marketing, sem rodapé."),
     "consent_proof": ("Consentimento sem registro onde a lei exige prova", "Guarde para cada consentimento o número, a data, a origem, o escopo e qualquer revogação: o ônus da prova é seu."),
 }
 
@@ -768,6 +782,8 @@ RULES_DE: dict[str, tuple[str, str]] = {
     "template_utility_specific": ("Utility-Vorlage ohne Vorgang", "Nenne Bestellnummer, Betrag oder Datum, sonst wird sie als Marketing eingestuft."),
     "spam_fraud": ("Betrügerische Nachricht", "Lösche diese Zeile: Gewinnversprechen und Kontodaten führen zu Blockierungen und Meldungen."),
     "threatening_content": ("Drohung mit Klage oder Bloßstellung", "Nenne Tatsache und nächsten Schritt ohne Drohung; Metas Prüfung lehnt Drohungen mit rechtlichen Schritten oder öffentlicher Bloßstellung ab."),
+    "template_carousel": ("Karussell verstößt gegen die Kartenregeln", "Jede Karte mit denselben Teilen: Bild oder Video mit Beispieldatei, Kartentext bis 160 Zeichen, dieselben Schaltflächen (25 Zeichen), 2 bis 10 Karten, Kategorie Marketing."),
+    "template_offer": ("Zeitlich begrenztes Angebot verstößt gegen die Regeln", "Angebotszeile 16 Zeichen, Text 600, Code 15, URL-Beschriftung 25; Kategorie Marketing, keine Fußzeile."),
     "consent_proof": ("Einwilligung ohne Nachweis, wo das Gesetz ihn verlangt", "Speichere zu jeder Einwilligung Nummer, Datum, Quelle, Umfang und jeden Widerruf: die Beweislast liegt bei dir."),
 }
 
@@ -812,6 +828,8 @@ RULES_TR: dict[str, tuple[str, str]] = {
     "template_utility_specific": ("İşlemsiz utility şablonu", "Sipariş numarası, tutar veya tarih yazın; yoksa pazarlama olarak sınıflanır."),
     "spam_fraud": ("Dolandırıcılık mesajı", "O satırı silin: garantili kazanç ve banka bilgisi istemek engelleme ve şikayet getirir."),
     "threatening_content": ("Dava veya teşhir tehdidi", "Tehdit etmeden durumu ve sonraki adımı yazın; Meta'nın incelemesi dava veya teşhir tehdidini reddeder."),
+    "template_carousel": ("Kart kurallarına uymayan karusel", "Her kartta aynı parçalar: örnek dosyalı resim ya da video, en fazla 160 karakterlik gövde, aynı düğmeler (25 karakter), 2 ile 10 kart, pazarlama kategorisi."),
+    "template_offer": ("Kurallara uymayan sınırlı süreli teklif", "Teklif satırı 16, gövde 600, kod 15, URL etiketi 25 karakter; pazarlama kategorisi, alt bilgi yok."),
     "consent_proof": ("Kanıtın zorunlu olduğu ülkede kayıtsız onay", "Her onay için numarayı, tarihi, kaynağı, kapsamı ve geri çekmeyi saklayın: ispat yükü sizdedir."),
 }
 

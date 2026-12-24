@@ -82,6 +82,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     serve.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     serve.add_argument("--open", action="store_true", help="open a browser window")
     serve.add_argument("--verbose", action="store_true", help="log requests")
+    serve.add_argument(
+        "--webhook-log", metavar="FILE",
+        help="also receive Meta's webhooks at /webhook into FILE and show them at /dashboard "
+        "(needs WAPC_APP_SECRET and WAPC_VERIFY_TOKEN in the environment)",
+    )
 
     appeal = sub.add_parser(
         "appeal",
@@ -157,11 +162,18 @@ def main(argv: list[str] | None = None) -> int:
 
         if args.command == "serve" and args.open:
             webbrowser.open(f"http://{args.host}:{args.port}")
-        serve(
-            host=getattr(args, "host", os.environ.get("HOST", "127.0.0.1")),
-            port=getattr(args, "port", int(os.environ.get("PORT", "8000"))),
-            verbose=getattr(args, "verbose", False),
-        )
+        from .receiver import ReceiverError
+
+        try:
+            serve(
+                host=getattr(args, "host", os.environ.get("HOST", "127.0.0.1")),
+                port=getattr(args, "port", int(os.environ.get("PORT", "8000"))),
+                verbose=getattr(args, "verbose", False),
+                webhook_log=getattr(args, "webhook_log", None) or os.environ.get("WAPC_WEBHOOK_LOG") or None,
+            )
+        except ReceiverError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         return 0
 
     if args.command == "rules":

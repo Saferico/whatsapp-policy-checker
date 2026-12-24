@@ -78,6 +78,16 @@ class Button:
 
 
 @dataclass
+class Card:
+    """One card of a media card carousel template."""
+    header_format: str = ""
+    has_sample: bool = False
+    body: str = ""
+    buttons: list[Button] = field(default_factory=list)
+    kinds: tuple[str, ...] = ()  # the component types the card carries, in order
+
+
+@dataclass
 class Template:
     name: str
     category: str = "marketing"
@@ -91,10 +101,18 @@ class Template:
     status: str = ""  # approved | pending | rejected | paused | disabled | ""
     category_declared: bool = True
     meta_format: bool = False  # read from Meta's own components JSON
+    header_sample: bool = False  # a media header carries example.header_handle
+    cards: list[Card] = field(default_factory=list)  # a carousel template's cards
+    carousel: bool = False
+    offer_text: str | None = None  # a limited-time offer template's offer line
+    offer_expires: bool = False
 
     def all_text(self) -> str:
-        parts = [self.header, self.body, self.footer]
+        parts = [self.header, self.body, self.footer, self.offer_text or ""]
         parts.extend(button.text for button in self.buttons)
+        for card in self.cards:
+            parts.append(card.body)
+            parts.extend(button.text for button in card.buttons)
         return "\n".join(part for part in parts if part)
 
 
@@ -208,6 +226,11 @@ class Bot:
                 yield TextUnit(where, template.body)
             if template.footer.strip():
                 yield TextUnit(f"{where} footer", template.footer)
+            if template.offer_text and template.offer_text.strip():
+                yield TextUnit(f"{where} offer", template.offer_text)
+            for number, card in enumerate(template.cards, start=1):
+                if card.body.strip():
+                    yield TextUnit(f"{where} card {number}", card.body)
             for number, button in enumerate(template.buttons, start=1):
                 if button.text.strip():
                     yield TextUnit(f"{where} button {number}", button.text)
@@ -400,6 +423,28 @@ _BUTTON_TYPES = {
     "copy_code": "copy_code", "otp": "otp", "flow": "flow", "catalog": "catalog",
     "mpm": "catalog", "voice_call": "phone_number",
 }
+
+
+def _parse_card(raw: Any) -> Card:
+    card = Card()
+    components = raw.get("components") if isinstance(raw, dict) else None
+    kinds = []
+    for component in components if isinstance(components, list) else []:
+        if not isinstance(component, dict):
+            continue
+        kind = str(component.get("type") or "").strip().upper()
+        kinds.append(kind)
+        if kind == "HEADER":
+            card.header_format = str(component.get("format") or "").lower()
+            example = component.get("example")
+            card.has_sample = isinstance(example, dict) and bool(example.get("header_handle"))
+        elif kind == "BODY":
+            card.body = str(component.get("text") or "")
+        elif kind == "BUTTONS":
+            buttons = component.get("buttons")
+            card.buttons = [_parse_button(b) for b in buttons] if isinstance(buttons, list) else []
+    card.kinds = tuple(kinds)
+    return card
 
 
 def _parse_button(raw: Any) -> Button:
@@ -601,6 +646,17 @@ def _parse_template(raw: dict[str, Any], index: int) -> Template:
                 example = component.get("example")
                 if isinstance(example, dict):
                     examples.extend(_flatten_examples(example.get("header_text")))
+                    template.header_sample = bool(example.get("header_handle"))
+            elif kind == "CAROUSEL":
+                template.carousel = True
+                cards = component.get("cards")
+                for raw_card in cards if isinstance(cards, list) else []:
+                    template.cards.append(_parse_card(raw_card))
+            elif kind == "LIMITED_TIME_OFFER":
+                offer = component.get("limited_time_offer")
+                offer = offer if isinstance(offer, dict) else {}
+                template.offer_text = str(offer.get("text") or "")
+                template.offer_expires = bool(offer.get("has_expiration"))
             elif kind == "BODY":
                 template.body = str(component.get("text") or "")
                 example = component.get("example")

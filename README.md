@@ -7,9 +7,9 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-365%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
-![rules](https://img.shields.io/badge/rules-52-2ea44f)
+![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
 ![The local web UI: the sample bot is loaded, checked, and the results appear — a score, nine critical findings, and the first finding with the policy text quoted and the fix](docs/hero.gif)
 
@@ -55,7 +55,7 @@ Full size: [the web UI](docs/screenshot-wizard.png) · [the report](docs/screens
 
 | | What | Detail |
 | --- | --- | --- |
-| 📜 | **Runs 52 rules** | 41 on the copy and the spec, 11 on real traffic logs. Every rule names the clause it enforces, quotes it and gives a fix. |
+| 📜 | **Runs 54 rules** | 43 on the copy and the spec, 11 on real traffic logs. Every rule names the clause it enforces, quotes it and gives a fix. |
 | 🧾 | **The clause, quoted** | Each finding carries the policy text word for word and a link to the section, from the WhatsApp Business Messaging Policy last updated 23 September 2026, the Messaging Guidelines, or Meta's template review docs. |
 | 🧮 | **A score and a forecast** | The bot gets 0-100 and a grade; each template gets pass / warn / fail, a score and the category Meta's classifier will likely file it under. |
 | 🔁 | **`wapc fix`** | Rewrites what is safe to rewrite (placeholders, categories, stop lines, opt-out and human-handoff flows, free-form broadcasts turned into template drafts) and lists what only you can fix. It never invents an opt-in record or a privacy policy. |
@@ -70,9 +70,11 @@ Full size: [the web UI](docs/screenshot-wizard.png) · [the report](docs/screens
 | 🔀 | **`wapc diff`** | Fixed, new and still-open findings between two versions of a spec, a sheet or a log, for a pull request. The Action shows it in the job summary with `base-ref`. Each failing template also names the rejection code Meta would most likely give. |
 | ✍️ | **The template editor** | `/editor` in the web UI: write a template and see it on a phone as you type, with WhatsApp's bold, italics and sample values filled in. Under the phone: the forecast, the category Meta will likely file it under, the likely rejection code, each finding with its fix, a safer rewrite, and the exact JSON for Meta's `POST /<WABA_ID>/message_templates`. |
 | 🇮🇳 | **Hindi copy** | The copy rules also read Hindi: offers, scams, threats, card and Aadhaar requests, stop lines. The reports stay in the seven languages above. |
+| 🎠 | **Carousel and limited-time offer templates** | Meta's media card carousels (2 to 10 cards, the same parts on every card, 160-character card bodies, 25-character buttons) and limited-time offers (16-character offer line, 600-character body, no footer) are read and checked, cards and offer text included in every copy rule. |
+| 📡 | **Your own webhook receiver** | `wapc serve --webhook-log hooks.jsonl` answers Meta's subscription check, verifies each payload's `X-Hub-Signature-256` with your app secret, keeps the log on your disk, and shows account health and the traffic rules at `/dashboard`. The secrets are read from the environment only. |
 | 📈 | **A quality model** | From a traffic log: which way the account is moving, quality, limit and drivers — labelled everywhere as a model, not a Meta verdict. |
 | 🖥️ | **Four outputs** | Text for a terminal, JSON, Markdown for a PR comment, SARIF for GitHub code scanning, plus a standalone HTML report and a PDF. |
-| 🧪 | **365 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
+| 🧪 | **380 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
 
 The rule catalogue, generated from the rules with a test that fails when a section loses one: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -82,16 +84,16 @@ Every number below was measured on this tree, on the machine named under the tab
 
 | What | Number | How it was measured |
 | --- | --- | --- |
-| Test suite | **365 tests, 14.6 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
-| Check the sample bot | **140 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
-| Scan a webhook log | **114 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF report | **210 ms**, 117,092 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
-| Rules | **52** — 41 copy rules and 11 traffic rules | counted from `wapc/rules.py` and `wapc/traffic_rules.py` by the test suite |
+| Test suite | **380 tests, 10.5 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
+| Check the sample bot | **78 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
+| Scan a webhook log | **64 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF report | **113 ms**, 117,089 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
+| Rules | **54** — 43 copy rules and 11 traffic rules | counted from `wapc/rules.py` and `wapc/traffic_rules.py` by the test suite |
 | Languages | **7** | `wapc/i18n.py`; the appeal letter speaks the same seven |
-| Code | **12,386 lines** of Python in `wapc/`, 3,366 lines of tests | `wc -l` over each |
+| Code | **12,830 lines** of Python in `wapc/`, 3,574 lines of tests | `wc -l` over each |
 | Runtime dependencies | **0** | `pyproject.toml` has an empty `dependencies` list; there is no `pip install` step |
 
-Machine: four vCPUs on an Intel Xeon at 2.80 GHz, 15 GB RAM, Linux 6.18, Python 3.10.20.
+Machine: four vCPUs on an Intel Xeon at 2.30 GHz, 15 GB RAM, Linux 6.18, Python 3.10.20.
 
 ## How it works
 
@@ -117,6 +119,7 @@ flowchart TD
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
+    wapc_receiver_py["receiver.py"]
     wapc_report_py["report.py"]
     wapc_risk_py["risk.py"]
     wapc_rules_py["rules.py"]
@@ -154,6 +157,7 @@ flowchart TD
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
+  wapc_cli_py --> wapc_receiver_py
   wapc_cli_py --> wapc_report_py
   wapc_cli_py --> wapc_rules_py
   wapc_cli_py --> wapc_server_py
@@ -188,6 +192,11 @@ flowchart TD
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
   wapc_pdf_py --> wapc_report_py
+  wapc_receiver_py --> wapc___init___py
+  wapc_receiver_py --> wapc_engine_py
+  wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_report_py
+  wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
   wapc_report_py --> wapc_engine_py
   wapc_report_py --> wapc_i18n_py
@@ -211,6 +220,7 @@ flowchart TD
   wapc_server_py --> wapc_pdf_py
   wapc_server_py --> wapc_policy_py
   wapc_server_py --> wapc_quiz_py
+  wapc_server_py --> wapc_receiver_py
   wapc_server_py --> wapc_report_py
   wapc_server_py --> wapc_rules_py
   wapc_server_py --> wapc_traffic_py
@@ -235,7 +245,7 @@ wapc/
 ├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
 ├── model.py        one shape for a bot spec, Meta's template JSON, logs and plain text
 ├── engine.py       runs the rules and builds the result
-├── rules.py        41 copy and spec rules, each with its clause and its fix
+├── rules.py        43 copy and spec rules, each with its clause and its fix
 ├── traffic_rules.py 11 rules over real send and webhook logs
 ├── policy.py       the clause text and links, in one place
 ├── fixer.py        what can be rewritten safely, and what cannot
@@ -248,6 +258,7 @@ wapc/
 ├── quiz.py         the questionnaire, turned into a spec
 ├── diff.py         what changed between two runs
 ├── editor.py       the template editor and its phone preview
+├── receiver.py     your own webhook endpoint and its dashboard
 ├── i18n.py         the seven languages, one dictionary each
 ├── server.py       the local web UI
 └── catalogue.py    the rule catalogue, generated from the rules
@@ -263,7 +274,7 @@ Three rules hold it together:
 
 - **Not a Meta decision.** A pass here is not an approval, and a finding here is not a rejection. Only Meta approves templates and only Meta restricts numbers.
 - **Not legal advice.** It is a careful reading of published policy, with the clause quoted so you can check it yourself.
-- **Not a scanner of your account.** No API access, no token, no account data. It reads the files you give it.
+- **Not a scanner of your account.** It never calls Meta and holds no API token. It reads the files you give it and, only if you turn the receiver on, the webhooks Meta sends to your own server.
 - **Not a guarantee about the 24-hour window.** Without send types in a log, the window is not computed, and the output says so rather than guessing.
 - **Not a translator of the policy.** The clause is quoted in its official English wording in every language; only the tool's own words are translated.
 - **Not a replacement for reading the policy.** It covers every section it has a rule for, and the catalogue shows exactly which sections those are.
@@ -282,7 +293,7 @@ A longer guide — quickstart, a worked example, the FAQ and troubleshooting —
 ## Contributing
 
 ```bash
-python3 -m unittest discover -s tests -v   # 365 tests, about 15 seconds
+python3 -m unittest discover -s tests -v   # 380 tests, about 11 seconds
 python3 scripts/gen_catalogue.py           # rewrites docs/rule-catalogue.md
 ```
 

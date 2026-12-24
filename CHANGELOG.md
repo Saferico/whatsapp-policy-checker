@@ -3,7 +3,25 @@
 
 Every version below is on `main`, with the tests that cover it.
 
-**Version note (22 December 2026):** `pyproject.toml` declares `1.4.0`, which covers the 1.1 to 1.4.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+**Version note (22 December 2026):** `pyproject.toml` declares `1.5.0`, which covers the 1.1 to 1.5.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+
+## 1.5.0
+
+- Carousel templates: Meta's `CAROUSEL` component is read, cards and all. New rule `template_carousel` checks 2 to
+  10 cards, the marketing category, the same components and the same buttons on every card, an image or video
+  header with a sample file, 160-character card bodies, at most two quick reply, URL or phone buttons with
+  25-character labels, 20-character phone numbers, and a URL variable at the end. Card bodies go through every copy
+  rule, so a scam line in a card is found.
+- Limited-time offer templates: the `LIMITED_TIME_OFFER` component is read. New rule `template_offer` checks the
+  marketing category, no footer, an image or video header if any, a 16-character offer line, a 600-character body,
+  a 15-character offer code sample and 25-character URL labels. The stop hint for an offer points at the body,
+  since an offer takes no footer or quick reply. 54 rules now: 43 on the copy and the spec, 11 on traffic.
+- A media header (image, video, document) with no `example.header_handle` is flagged, and a location header in an
+  authentication template.
+- The webhook receiver: `wapc serve --webhook-log FILE` answers Meta's subscription check with
+  `WAPC_VERIFY_TOKEN`, refuses any payload whose `X-Hub-Signature-256` does not match `WAPC_APP_SECRET`, appends
+  the rest to FILE (capped by `WAPC_WEBHOOK_MAX_MB`, 100 by default), and serves `/dashboard` with account health
+  and the traffic rules, open to the machine itself or with `WAPC_DASHBOARD_TOKEN`. Off unless asked for.
 
 ## 1.4.0
 

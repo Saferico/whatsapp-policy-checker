@@ -20,6 +20,7 @@ Endpoints:
   GET  /api/quiz    the questions; POST {"answers": {...}} -> JSON result and the spec built
   GET  /api/rules   every rule and its clause
   GET  /health      "ok"
+  GET/POST /webhook and GET /dashboard: only with serve --webhook-log (see receiver.py)
 """
 
 from __future__ import annotations
@@ -396,6 +397,8 @@ class Handler(BaseHTTPRequestHandler):
         lang = _lang(parse_qs(url.query).get("lang", ["en"])[0])
         if url.path in {"/", "/index.html"}:
             self._send(200, webui.page(lang, _sample_text()))
+        elif url.path in {"/webhook", "/dashboard"}:
+            self._receiver_get(url)
         elif url.path == "/editor":
             from . import editor
 
@@ -431,6 +434,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post(self) -> None:
         path = urlsplit(self.path).path
+        if path == "/webhook":
+            self._receiver_post()
+            return
         if path not in {"/check", "/api/check", "/api/fix", "/api/pdf", "/api/appeal", "/api/bench", "/api/health", "/quiz", "/api/quiz", "/api/editor"}:
             self._send(404, "not found", content_type="text/plain; charset=utf-8")
             return
@@ -479,6 +485,52 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, form_page(str(exc), spec=text, lang=lang))
             return
         self._send(200, page)
+
+    # -- the webhook receiver (only when serve --webhook-log is on) ------
+    def _receiver(self):
+        return getattr(self.server, "receiver", None)
+
+    def _receiver_get(self, url) -> None:
+        from . import receiver
+
+        config = self._receiver()
+        if config is None:
+            self._send(404, "not found", content_type="text/plain; charset=utf-8")
+            return
+        query = parse_qs(url.query)
+        if url.path == "/webhook":
+            challenge = receiver.verify_subscription(config, query)
+            if challenge is None:
+                self._send(403, "verification failed", content_type="text/plain; charset=utf-8")
+            else:
+                self._send(200, challenge, content_type="text/plain; charset=utf-8")
+            return
+        if not receiver.dashboard_allowed(config, self.client_address[0], query):
+            self._send(403, "set WAPC_DASHBOARD_TOKEN and open /dashboard?token=...",
+                       content_type="text/plain; charset=utf-8")
+            return
+        self._send(200, receiver.dashboard(config))
+
+    def _receiver_post(self) -> None:
+        from . import receiver
+
+        config = self._receiver()
+        if config is None:
+            self._send(404, "not found", content_type="text/plain; charset=utf-8")
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > MAX_BODY:
+            self._send(413, "payload too large", content_type="text/plain; charset=utf-8")
+            return
+        body = self.rfile.read(length)
+        if not receiver.signature_ok(config, body, self.headers.get("X-Hub-Signature-256") or ""):
+            self._send(401, "bad signature", content_type="text/plain; charset=utf-8")
+            return
+        status, message = receiver.append(config, body)
+        self._send(status, message, content_type="text/plain; charset=utf-8")
 
     # -- helpers --------------------------------------------------------
     def _read_body(self) -> str | None:
@@ -699,10 +751,16 @@ class _Server(ThreadingHTTPServer):
     request_queue_size = 64
 
 
-def serve(host: str = "127.0.0.1", port: int = 8000, verbose: bool = False) -> None:
+def serve(host: str = "127.0.0.1", port: int = 8000, verbose: bool = False, webhook_log: str | None = None) -> None:
+    from . import receiver
+
+    config = receiver.Config.from_env(webhook_log) if webhook_log else None  # before binding the port
     httpd = _Server((host, port), Handler)
     httpd.verbose = verbose  # type: ignore[attr-defined]
+    httpd.receiver = config  # type: ignore[attr-defined]
     print(f"wa-policy-check running at http://{host}:{port}  (Ctrl-C to stop)")
+    if webhook_log:
+        print(f"webhook receiver on: POST /webhook -> {webhook_log}; dashboard at /dashboard")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

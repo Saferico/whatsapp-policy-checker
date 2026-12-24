@@ -1201,6 +1201,23 @@ def rule_template_samples(bot: Bot) -> list[Finding]:
                 ),
             )
         )
+    for template in bot.templates:
+        if template.meta_format and template.header_format in {"image", "video", "document"} and not template.header_sample:
+            findings.append(
+                Finding(
+                    rule_id="template_samples",
+                    title=f'Template "{template.name}" has a {template.header_format} header with no sample file',
+                    severity="low",
+                    clause="template_variables",
+                    location=_tloc(template),
+                    evidence="HEADER has no example.header_handle",
+                    fix=(
+                        "Upload a sample with Meta's Resumable Upload API and put the handle it returns in the "
+                        'header: "example": {"header_handle": ["<handle>"]}. Meta needs a sample file to review a '
+                        "media header."
+                    ),
+                )
+            )
     return findings
 
 
@@ -1217,6 +1234,8 @@ def rule_template_limits(bot: Bot) -> list[Finding]:
             problems.append(f"header is {len(template.header)} characters (limit {L['header']})")
         if len(template.footer) > L["footer"]:
             problems.append(f"footer is {len(template.footer)} characters (limit {L['footer']})")
+        if template.header_format == "location" and template.category == "authentication":
+            problems.append("a location header in an authentication template (only utility and marketing take one)")
         kinds = [b.type for b in template.buttons]
         if len(kinds) > L["buttons"]:
             problems.append(f"{len(kinds)} buttons (limit {L['buttons']})")
@@ -1452,7 +1471,8 @@ def rule_template_opt_out_hint(bot: Bot) -> list[Finding]:
         if template.category != "marketing" or tpl.is_otp_like(template):
             continue
         has_button = any(
-            b.type == "quick_reply" and find_phrases(b.text, OPT_OUT_WORDS) for b in template.buttons
+            b.type == "quick_reply" and find_phrases(b.text, OPT_OUT_WORDS)
+            for b in list(template.buttons) + [b for card in template.cards for b in card.buttons]
         )
         if has_button or find_phrases(template.body + "\n" + template.footer, OPT_OUT_LINES):
             continue
@@ -1465,6 +1485,9 @@ def rule_template_opt_out_hint(bot: Bot) -> list[Finding]:
                 location=_tloc(template),
                 evidence="no STOP line in the footer and no stop button",
                 fix=(
+                    'End the body with "Reply STOP to opt out": a limited-time offer takes no footer and no '
+                    "quick-reply button. People who can stop easily block and report less."
+                ) if template.offer_text is not None else (
                     'Add a quick-reply button "Stop promotions" (or the footer "Reply STOP to '
                     'opt out") and wire it to your opt-out flow. People who can stop in one tap '
                     "block and report less, and blocks are what lower your quality rating."
@@ -2041,6 +2064,103 @@ def rule_consent_proof(bot: Bot) -> list[Finding]:
     return findings
 
 
+CAROUSEL_BUTTON_TYPES = {"quick_reply", "url", "phone_number"}
+
+
+def rule_template_carousel(bot: Bot) -> list[Finding]:
+    """Media card carousel templates: Meta's own limits for the cards."""
+    findings = []
+    for template in bot.templates:
+        if not template.carousel:
+            continue
+        problems = []
+        cards = template.cards
+        if not 2 <= len(cards) <= 10:
+            problems.append(f"{len(cards)} card(s); a carousel takes 2 to 10")
+        if template.category != "marketing":
+            problems.append(f"category is {template.category}; carousels are marketing only")
+        if len({card.kinds for card in cards}) > 1:
+            problems.append("the cards do not all have the same components")
+        button_shapes = {tuple(b.type for b in card.buttons) for card in cards}
+        if len(button_shapes) > 1:
+            problems.append("the cards do not all have the same buttons in the same order")
+        for number, card in enumerate(cards, start=1):
+            where = f"card {number}"
+            if card.header_format not in {"image", "video"}:
+                problems.append(f"{where}: the header must be an image or a video")
+            elif not card.has_sample:
+                problems.append(f"{where}: the {card.header_format} header has no example.header_handle")
+            if len(card.body) > 160:
+                problems.append(f"{where}: body is {len(card.body)} characters; the limit is 160")
+            if len(card.buttons) > 2:
+                problems.append(f"{where}: {len(card.buttons)} buttons; a card takes 2")
+            for button in card.buttons:
+                if button.type not in CAROUSEL_BUTTON_TYPES:
+                    problems.append(f"{where}: a {button.type} button; cards take quick reply, URL or phone buttons")
+                if len(button.text) > 25:
+                    problems.append(f'{where}: button "{button.text[:30]}" is over 25 characters')
+                if button.type == "phone_number" and len(button.phone_number) > 20:
+                    problems.append(f"{where}: the phone number is over 20 characters")
+                if button.type == "url" and tpl.variables(button.url) and not re.search(r"\{\{[^{}]+\}\}$", button.url):
+                    problems.append(f"{where}: the URL variable must be at the end of the URL")
+        if problems:
+            findings.append(Finding(
+                rule_id="template_carousel",
+                title=f'Carousel template "{template.name}" breaks Meta\'s card rules',
+                severity="high",
+                clause="template_carousel",
+                location=_tloc(template),
+                evidence="\n".join(problems[:12]),
+                fix=(
+                    "Give every card the same parts in the same order: an image or video header with a sample "
+                    "file, a card body of at most 160 characters if one card has one, and the same one or two "
+                    "buttons (quick reply, URL or phone, labels of 25 characters or fewer). Use 2 to 10 cards and "
+                    "the marketing category."
+                ),
+            ))
+    return findings
+
+
+def rule_template_offer(bot: Bot) -> list[Finding]:
+    """Limited-time offer templates: Meta's own limits."""
+    findings = []
+    for template in bot.templates:
+        if template.offer_text is None:
+            continue
+        problems = []
+        if template.category != "marketing":
+            problems.append(f"category is {template.category}; limited-time offers are marketing only")
+        if template.footer.strip():
+            problems.append("has a footer; limited-time offer templates take none")
+        if template.header_format and template.header_format not in {"image", "video"}:
+            problems.append(f"a {template.header_format} header; the header may only be an image or a video")
+        if not template.offer_text.strip():
+            problems.append("the offer text is empty")
+        elif len(template.offer_text) > 16:
+            problems.append(f"the offer text is {len(template.offer_text)} characters; the limit is 16")
+        if len(template.body) > 600:
+            problems.append(f"body is {len(template.body)} characters; the limit is 600")
+        for button in template.buttons:
+            if button.type == "copy_code" and len(button.example) > 15:
+                problems.append("the offer code sample is over 15 characters")
+            if button.type == "url" and len(button.text) > 25:
+                problems.append(f'URL button "{button.text[:30]}" is over 25 characters')
+        if problems:
+            findings.append(Finding(
+                rule_id="template_offer",
+                title=f'Limited-time offer template "{template.name}" breaks Meta\'s offer rules',
+                severity="high",
+                clause="template_lto",
+                location=_tloc(template),
+                evidence="\n".join(problems),
+                fix=(
+                    "Keep the offer line to 16 characters, the body to 600, the offer code sample to 15, and a URL "
+                    "button label to 25. Use the marketing category, no footer, and an image or video header if any."
+                ),
+            ))
+    return findings
+
+
 RULES = RULES + (
     Rule("commerce_terms", "Commerce terms", "high", "commerce_policy", rule_commerce_terms),
     Rule("commerce_prohibited", "Commerce items", "critical", "commerce_policy", rule_commerce_prohibited),
@@ -2051,6 +2171,8 @@ RULES = RULES + (
     Rule("spam_fraud", "Fraud and spam", "critical", "guidelines_spam", rule_spam_fraud),
     Rule("threatening_content", "Threats", "high", "template_threat", rule_threatening),
     Rule("consent_proof", "Proof of consent", "medium", "law_gdpr", rule_consent_proof),
+    Rule("template_carousel", "Carousel templates", "high", "template_carousel", rule_template_carousel),
+    Rule("template_offer", "Limited-time offers", "high", "template_lto", rule_template_offer),
 )
 
 RULES_BY_ID = {rule.id: rule for rule in RULES}

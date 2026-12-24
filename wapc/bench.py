@@ -38,7 +38,8 @@ SMALL_SAMPLE = 30
 
 # Which of our rule families answer which of Meta's rejection reasons.
 REASON_RULES = {
-    "INVALID_FORMAT": {"template_variables", "template_limits", "template_format", "template_samples"},
+    "INVALID_FORMAT": {"template_variables", "template_limits", "template_format", "template_samples",
+                       "template_carousel", "template_offer"},
     "PROMOTIONAL": {"template_purpose", "template_purpose_drift", "template_category", "template_utility_specific"},
     "INCORRECT_CATEGORY": {"template_purpose", "template_purpose_drift", "template_category",
                            "template_utility_specific"},

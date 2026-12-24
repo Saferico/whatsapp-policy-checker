@@ -13,7 +13,7 @@ linked under **Sources**. Nothing here is a claim about Meta's internal review.
 | What it is | A local checker: paste a bot spec, a template set or a traffic log, get findings with the clause each one breaks | The gate every template passes through before it can be sent | A person with the policy open, checking flows one by one |
 | Where the rules come from | The published policy text, quoted in each finding, with the section link | Meta's own review, unpublished in detail | The same published text |
 | Runs offline | Yes, `python3 -m wapc`, nothing uploaded | No, it is Meta's service | Yes |
-| Finds problems before submission | Yes, 52 rules over the copy, the spec and traffic logs | Only after you submit | Only as fast as the reader |
+| Finds problems before submission | Yes, 54 rules over the copy, the spec and traffic logs | Only after you submit | Only as fast as the reader |
 | Tells you why, with the clause | Yes, the quoted clause and a fix per finding | A rejection reason, if one is given | Depends on the reader |
 | Forecasts a review outcome | A score with a rejection forecast, described as a reading of the policy, not a decision | The decision itself | No |
 | Drafts the appeal when a number is restricted | Yes, an appeal letter you fill in and send | The appeal is yours to write | Yours to write |
@@ -42,6 +42,8 @@ accuracy are the vendors' own and were not verified.
 | Change review for a pull request | `wapc diff` and the Action's `base-ref` | CI gating, per the page | No | No | No |
 | Live editor with a phone preview | `/editor`: preview, forecast, findings and Meta-ready JSON as you type | No | A live counter and checks | Formatting checks in its editor | No |
 | Indian languages | Hindi copy rules | Language-agnostic rules | 15 language codes to pick; the page does not say what they change | No | No |
+| Carousel and limited-time offer templates | Card and offer limits checked | Not on its page | Not on its page | Not on its page | No |
+| Live webhook receiver and dashboard | Self-hosted, signature-checked, log on your disk | No | No | Not on its page | No |
 | For owners with no spec | `wapc quiz` and `/quiz`: 15 questions, then the full report with clauses | No | Paste one template | No | Yes, 7 questions, a risk level |
 | Runs offline, nothing uploaded | Yes | No | No | No | No |
 

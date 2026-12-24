@@ -1,0 +1,36 @@
+{"data": [
+  {"name": "winter_collection", "language": "en", "category": "MARKETING",
+   "components": [
+     {"type": "BODY", "text": "Hi {{1}}, the winter collection is in. Swipe to see three new sofas.", "example": {"body_text": [["Mona"]]}},
+     {"type": "CAROUSEL", "cards": [
+       {"components": [{"type": "HEADER", "format": "IMAGE", "example": {"header_handle": ["4::aW1hZ2UvanBlZw==:sample1"]}},
+                       {"type": "BODY", "text": "The Aswan three-seater, in sand linen."},
+                       {"type": "BUTTONS", "buttons": [{"type": "URL", "text": "See it", "url": "https://nilehome.example/p/aswan"}, {"type": "QUICK_REPLY", "text": "Stop promotions"}]}]},
+       {"components": [{"type": "HEADER", "format": "IMAGE", "example": {"header_handle": ["4::aW1hZ2UvanBlZw==:sample2"]}},
+                       {"type": "BODY", "text": "The Luxor corner sofa, in olive velvet."},
+                       {"type": "BUTTONS", "buttons": [{"type": "URL", "text": "See it", "url": "https://nilehome.example/p/luxor"}, {"type": "QUICK_REPLY", "text": "Stop promotions"}]}]}
+     ]}
+   ]},
+  {"name": "broken_carousel", "language": "en", "category": "UTILITY",
+   "components": [
+     {"type": "BODY", "text": "Hi {{1}}, here are your options.", "example": {"body_text": [["Mona"]]}},
+     {"type": "CAROUSEL", "cards": [
+       {"components": [{"type": "HEADER", "format": "DOCUMENT"}, {"type": "BODY", "text": "Option one."},
+                       {"type": "BUTTONS", "buttons": [{"type": "URL", "text": "Open the first option in your browser now", "url": "https://nilehome.example/{{1}}/x"}]}]}
+     ]}
+   ]},
+  {"name": "flash_offer", "language": "en", "category": "MARKETING",
+   "components": [
+     {"type": "HEADER", "format": "IMAGE", "example": {"header_handle": ["4::aW1hZ2UvanBlZw==:sample3"]}},
+     {"type": "LIMITED_TIME_OFFER", "limited_time_offer": {"text": "Weekend sale", "has_expiration": true}},
+     {"type": "BODY", "text": "Hi {{1}}, 20% off every cushion until Sunday night.", "example": {"body_text": [["Mona"]]}},
+     {"type": "BUTTONS", "buttons": [{"type": "COPY_CODE", "example": "CUSHION20"}, {"type": "URL", "text": "Shop cushions", "url": "https://nilehome.example/cushions"}]}
+   ]},
+  {"name": "broken_offer", "language": "en", "category": "UTILITY",
+   "components": [
+     {"type": "LIMITED_TIME_OFFER", "limited_time_offer": {"text": "The biggest winter offer ever"}},
+     {"type": "BODY", "text": "Hi {{1}}, a big offer for you.", "example": {"body_text": [["Mona"]]}},
+     {"type": "FOOTER", "text": "Reply STOP to opt out"},
+     {"type": "BUTTONS", "buttons": [{"type": "COPY_CODE", "example": "WINTERSALE2026BIG"}]}
+   ]}
+]}
