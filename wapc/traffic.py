@@ -40,10 +40,18 @@ STOP_PHRASES = (
     "الغاء", "الغاء الاشتراك", "الغي الاشتراك", "توقف", "ايقاف", "وقف",
     "وقف الرسايل", "وقف الرسائل", "وقف العروض", "ايقاف الرسائل", "ايقاف العروض",
     "مش عايز رسايل", "مش عايز رسائل", "ماتبعتليش تاني", "متبعتليش تاني", "شيلني من القايمه",
+    # French, Spanish, Portuguese, German, Turkish and Hindi: the words people type to leave a list.
+    "arrêt", "arret", "arrêter", "désabonner", "me désabonner", "désinscription", "désinscrire",
+    "baja", "darme de baja", "dar de baja", "no más mensajes", "no mas mensajes", "cancelar suscripción",
+    "parar", "sair", "descadastrar", "cancelar inscrição", "não quero mais mensagens",
+    "stopp", "abmelden", "abbestellen", "austragen", "keine nachrichten mehr",
+    "dur", "durdur", "abonelikten çık", "abonelikten cik", "mesaj istemiyorum",
+    "बंद करो", "रोको", "अनसब्सक्राइब", "मैसेज मत भेजो", "मैसेज बंद करो",
 )
 START_PHRASES = (
     "start", "subscribe", "resume", "unstop", "opt in", "optin",
     "اشتراك", "اشترك", "تفعيل", "رجعني",
+    "réabonner", "me réabonner", "alta", "darme de alta", "voltar a receber", "anmelden", "başlat", "शुरू करो",
 )
 
 CONFIRM_WORDS = (
@@ -156,7 +164,8 @@ def is_stop_request(text: str) -> bool:
         if head in _STOP_SET and len(words) - size <= 2 and not _negated(words):
             tail = words[size:]
             if all(w in {"please", "pls", "plz", "now", "thanks", "thx", "لو", "سمحت", "بقي", "بقى",
-                         "خلاص", "شكرا", "من", "فضلك"} for w in tail):
+                         "خلاص", "شكرا", "من", "فضلك", "por", "favor", "bitte", "danke",
+                         "merci", "gracias", "obrigado", "lütfen", "lutfen", "kripya", "कृपया"} for w in tail):
                 return True
     return False
 
@@ -167,7 +176,8 @@ def is_start_request(text: str) -> bool:
 
 
 def _negated(words: list[str]) -> bool:
-    return any(w in {"dont", "don", "not", "never", "no", "لا", "مش", "متوقفش", "ماتوقفش"} for w in words)
+    return any(w in {"dont", "don", "not", "never", "no", "لا", "مش", "متوقفش", "ماتوقفش", "nicht", "não", "nao", "pas", "ne",
+                                 "nunca", "jamais", "nein", "değil", "mat", "मत", "नहीं"} for w in words)
 
 
 def _from_epoch(seconds: float) -> datetime:

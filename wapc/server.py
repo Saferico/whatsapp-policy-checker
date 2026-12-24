@@ -397,7 +397,7 @@ class Handler(BaseHTTPRequestHandler):
         lang = _lang(parse_qs(url.query).get("lang", ["en"])[0])
         if url.path in {"/", "/index.html"}:
             self._send(200, webui.page(lang, _sample_text()))
-        elif url.path in {"/webhook", "/dashboard"}:
+        elif url.path in {"/webhook", "/dashboard", "/metrics", "/dashboard/optouts.csv"}:
             self._receiver_get(url)
         elif url.path == "/editor":
             from . import editor
@@ -509,7 +509,13 @@ class Handler(BaseHTTPRequestHandler):
             self._send(403, "set WAPC_DASHBOARD_TOKEN and open /dashboard?token=...",
                        content_type="text/plain; charset=utf-8")
             return
-        self._send(200, receiver.dashboard(config))
+        if url.path == "/metrics":
+            self._send(200, receiver.metrics(config), content_type="text/plain; version=0.0.4; charset=utf-8")
+            return
+        if url.path == "/dashboard/optouts.csv":
+            self._file(200, receiver.optouts_csv(config).encode("utf-8"), "text/csv; charset=utf-8", "optouts.csv")
+            return
+        self._send(200, receiver.dashboard(config, (query.get("token") or [""])[0] if config.dashboard_token else ""))
 
     def _receiver_post(self) -> None:
         from . import receiver
@@ -527,6 +533,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         body = self.rfile.read(length)
         if not receiver.signature_ok(config, body, self.headers.get("X-Hub-Signature-256") or ""):
+            config.counts["bad_signature"] += 1
             self._send(401, "bad signature", content_type="text/plain; charset=utf-8")
             return
         status, message = receiver.append(config, body)

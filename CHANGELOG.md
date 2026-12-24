@@ -3,7 +3,27 @@
 
 Every version below is on `main`, with the tests that cover it.
 
-**Version note (22 December 2026):** `pyproject.toml` declares `1.5.0`, which covers the 1.1 to 1.5.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+**Version note (24 December 2026):** `pyproject.toml` declares `1.6.0`, which covers the 1.1 to 1.6.0 entries below. The last tag cut is `v1.0.0`, and the README badge points at it until a new tag is cut.
+
+## 1.6.0
+
+- The suppression list: `wapc optouts LOG` lists every number that asked to stop, from three sources a webhook log
+  already holds: a STOP reply, WhatsApp's own marketing switch (Meta's `user_preferences` webhook, category
+  `marketing_messages`) and Meta's error 131050 on a refused marketing send. A STOP reply stops everything; the
+  other two stop marketing only. A later START or `resume` takes the number off. CSV by default, `--json` with the
+  history, `--history` to keep the ones taken back, `-o FILE` to write it. `/dashboard` links the same CSV at
+  `/dashboard/optouts.csv`, behind the same access check.
+- STOP and START are now read in French, Spanish, Portuguese, German, Turkish and Hindi too (BAJA, Parar, abmelden,
+  DUR, बंद करो and the like), with a courtesy word allowed after them and a negation refused, so the traffic rules
+  and the suppression list cover the same eight languages as the copy rules.
+- Alerts: with `WAPC_ALERT_URL` (https only) the receiver posts each new critical or high account event (a
+  restriction, a ban, a paused, disabled or red template, a lower messaging limit) as `{"text", "content"}`, the
+  body Slack and Discord incoming webhooks take. It is sent after the payload is stored, on its own thread, at most
+  five per payload; the message names the template or the restriction and never a customer, and a failing URL never
+  breaks the receiver.
+- `/metrics` in Prometheus text format: payloads stored, refused for a bad signature, not JSON or dropped because
+  the log is full; alerts sent and failed; the log size; and open account alerts by severity. Same access check as
+  the dashboard.
 
 ## 1.5.0
 

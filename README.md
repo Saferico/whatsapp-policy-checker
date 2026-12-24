@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-390%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
@@ -72,9 +72,11 @@ Full size: [the web UI](docs/screenshot-wizard.png) · [the report](docs/screens
 | 🇮🇳 | **Hindi copy** | The copy rules also read Hindi: offers, scams, threats, card and Aadhaar requests, stop lines. The reports stay in the seven languages above. |
 | 🎠 | **Carousel and limited-time offer templates** | Meta's media card carousels (2 to 10 cards, the same parts on every card, 160-character card bodies, 25-character buttons) and limited-time offers (16-character offer line, 600-character body, no footer) are read and checked, cards and offer text included in every copy rule. |
 | 📡 | **Your own webhook receiver** | `wapc serve --webhook-log hooks.jsonl` answers Meta's subscription check, verifies each payload's `X-Hub-Signature-256` with your app secret, keeps the log on your disk, and shows account health and the traffic rules at `/dashboard`. The secrets are read from the environment only. |
+| 🔕 | **The suppression list** | `wapc optouts hooks.jsonl -o suppress.csv` lists every number that asked to stop: a STOP reply in any of the eight languages, WhatsApp's own marketing switch (the `user_preferences` webhook) and Meta's error 131050. A later START or `resume` takes the number off. The dashboard has the same CSV to download. |
+| 🔔 | **Alerts and metrics** | With `WAPC_ALERT_URL` set, the receiver posts a restriction, a ban, a paused or red template or a lower limit to Slack or Discord the moment Meta sends it. The alert names the template, never a customer. `/metrics` gives Prometheus counts for Grafana. |
 | 📈 | **A quality model** | From a traffic log: which way the account is moving, quality, limit and drivers — labelled everywhere as a model, not a Meta verdict. |
 | 🖥️ | **Four outputs** | Text for a terminal, JSON, Markdown for a PR comment, SARIF for GitHub code scanning, plus a standalone HTML report and a PDF. |
-| 🧪 | **380 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
+| 🧪 | **390 tests** | Rules, engine, PDF, traffic, i18n, the web UI and a test that fails when the README and the code disagree about a rule count. |
 
 The rule catalogue, generated from the rules with a test that fails when a section loses one: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -84,10 +86,10 @@ Every number below was measured on this tree, on the machine named under the tab
 
 | What | Number | How it was measured |
 | --- | --- | --- |
-| Test suite | **380 tests, 10.5 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
-| Check the sample bot | **78 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
-| Scan a webhook log | **64 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF report | **113 ms**, 117,089 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
+| Test suite | **390 tests, 10.0 s** | `python3 -m unittest discover -s tests`, the runner's own timing |
+| Check the sample bot | **73 ms** (median of 5) | `python3 -m wapc check samples/nile-home-bot.json`, wall clock, cold interpreter |
+| Scan a webhook log | **55 ms** (median of 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF report | **105 ms**, 117,090 bytes | `--pdf`, wall clock; nine pages with the embedded font subset |
 | Rules | **54** — 43 copy rules and 11 traffic rules | counted from `wapc/rules.py` and `wapc/traffic_rules.py` by the test suite |
 | Languages | **7** | `wapc/i18n.py`; the appeal letter speaks the same seven |
 | Code | **12,830 lines** of Python in `wapc/`, 3,574 lines of tests | `wc -l` over each |
@@ -116,6 +118,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -154,6 +157,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -188,6 +192,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -195,6 +201,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -242,7 +249,7 @@ One package, standard library only, no service to run.
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, optouts, rules
 ├── model.py        one shape for a bot spec, Meta's template JSON, logs and plain text
 ├── engine.py       runs the rules and builds the result
 ├── rules.py        43 copy and spec rules, each with its clause and its fix
@@ -259,6 +266,7 @@ wapc/
 ├── diff.py         what changed between two runs
 ├── editor.py       the template editor and its phone preview
 ├── receiver.py     your own webhook endpoint and its dashboard
+├── optouts.py      the suppression list from STOP replies, WhatsApp's own setting and error 131050
 ├── i18n.py         the seven languages, one dictionary each
 ├── server.py       the local web UI
 └── catalogue.py    the rule catalogue, generated from the rules
@@ -293,7 +301,7 @@ A longer guide — quickstart, a worked example, the FAQ and troubleshooting —
 ## Contributing
 
 ```bash
-python3 -m unittest discover -s tests -v   # 380 tests, about 11 seconds
+python3 -m unittest discover -s tests -v   # 390 tests, about 11 seconds
 python3 scripts/gen_catalogue.py           # rewrites docs/rule-catalogue.md
 ```
 

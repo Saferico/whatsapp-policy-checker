@@ -109,6 +109,16 @@ signature are refused. Open `/dashboard?token=...` to see account health and the
 the same file works with `wapc health` and `wapc scan`. The log holds your customers' numbers and messages, so keep
 it where you keep other customer data.
 
+To hear about trouble the moment Meta reports it, add `export WAPC_ALERT_URL=https://hooks.slack.com/services/...`
+(or a Discord webhook URL) before starting the server. A restriction, a ban, a paused or red template or a lower
+limit is posted there, with the template name and the action to take, never a customer's number. For Grafana or
+any Prometheus scraper, point it at `/metrics?token=...`.
+
+**Who must not get the next campaign:** `python3 -m wapc optouts hooks.jsonl -o suppress.csv` writes every number
+that replied STOP, turned off your marketing in WhatsApp, or made Meta refuse a marketing send with error 131050.
+The `scope` column says `all` for a STOP reply and `marketing` for the other two; load the file into your sender
+before each send. The dashboard has the same file to download.
+
 **How right is the forecast:** `python3 -m wapc bench templates.json` on your own export. See
 [BENCHMARK.md](BENCHMARK.md).
 

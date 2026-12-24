@@ -124,6 +124,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     bench.add_argument("--min-recall", type=float, metavar="PCT",
                        help="exit non-zero when fewer than PCT%% of Meta's rejections were forecast")
 
+    optouts = sub.add_parser("optouts", help="the suppression list: every number that asked to stop, from a log")
+    optouts.add_argument("path", help="a webhook log or send log, or - for stdin")
+    optouts.add_argument("-o", "--output", metavar="FILE", help="write the CSV here instead of printing it")
+    optouts.add_argument("--json", action="store_true", help="print JSON, history included")
+    optouts.add_argument("--history", action="store_true", help="include opt-outs that were later taken back")
+
     diff = sub.add_parser("diff", help="what changed between two runs: fixed, new and still open findings")
     diff.add_argument("before", help="the old spec, template file or log, or a JSON result from check --json")
     diff.add_argument("after", help="the new one, in any of the same forms")
@@ -206,6 +212,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "diff":
         return _diff(args)
+
+    if args.command == "optouts":
+        return _optouts(args)
 
     # check or scan
     try:
@@ -471,6 +480,30 @@ def _diff(args: argparse.Namespace) -> int:
         limit = diff_mod.SEVERITY_ORDER[args.fail_on]
         if any(diff_mod.SEVERITY_ORDER.get(str(f.get("severity")), 9) <= limit for f in result.new):
             return 1
+    return 0
+
+
+
+def _optouts(args: argparse.Namespace) -> int:
+    from . import optouts as optouts_mod
+
+    try:
+        raw = sys.stdin.read() if args.path == "-" else Path(args.path).read_text(encoding="utf-8-sig")
+        records = optouts_mod.collect(raw)
+    except (OSError, UnicodeDecodeError, optouts_mod.OptOutError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    current = optouts_mod.suppression(records)
+    if args.json:
+        print(json.dumps({"suppress": [r.to_dict() for r in current], "history": [r.to_dict() for r in records]},
+                         ensure_ascii=False, indent=2))
+        return 0
+    sheet = optouts_mod.to_csv(records if args.history else current)
+    if args.output:
+        Path(args.output).write_text(sheet, encoding="utf-8")
+        print(f"{len(current)} number(s) to suppress written to {args.output}", file=sys.stderr)
+    else:
+        print(sheet, end="")
     return 0
 
 

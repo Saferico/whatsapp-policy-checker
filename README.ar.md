@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-390%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
@@ -70,9 +70,11 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | 🇮🇳 | **النص بالهندية** | تقرأ قواعد النص الهندية أيضًا: العروض والاحتيال والتهديد وطلب أرقام البطاقات وبطاقة آدهار وسطر الإيقاف. وتبقى التقارير باللغات السبع. |
 | 🎠 | **قوالب الكاروسيل والعروض لفترة محدودة** | تُقرأ وتُفحص كاروسيلات البطاقات (من 2 إلى 10 بطاقات، بنفس الأجزاء، ونص بطاقة حتى 160 حرفًا، وأزرار حتى 25 حرفًا) وقوالب العروض المحدودة (سطر عرض حتى 16 حرفًا، ونص حتى 600، وبلا تذييل)، ويدخل نص البطاقات والعرض في كل قواعد النص. |
 | 📡 | **مستقبِل webhooks خاص بك** | `wapc serve --webhook-log hooks.jsonl` يجيب على تحقق الاشتراك من Meta، ويتحقق من توقيع `X-Hub-Signature-256` لكل رسالة بسر تطبيقك، ويحفظ السجل على جهازك، ويعرض صحة الحساب وقواعد الحركة في `/dashboard`. تُقرأ الأسرار من متغيرات البيئة فقط. |
+| 🔕 | **قائمة الإيقاف** | `wapc optouts hooks.jsonl -o suppress.csv` يطلع كل رقم طلب الإيقاف: رد STOP بأي لغة من الثماني، وإيقاف التسويق من إعدادات واتساب نفسه (webhook `user_preferences`)، وخطأ Meta رقم 131050. لو الرقم رجع بـSTART أو `resume` يتشال من القائمة. ونفس ملف الـCSV موجود للتحميل في اللوحة. |
+| 🔔 | **تنبيهات ومقاييس** | لو ضبطت `WAPC_ALERT_URL`، المستقبِل يبعت لـSlack أو Discord أول ما Meta تقيّد الحساب أو توقف قالب أو تقلّل الحد. التنبيه بيذكر القالب وما بيذكرش أي عميل. و`/metrics` بيدي أرقام Prometheus لـGrafana. |
 | 📈 | **نموذج جودة** | من سجل حركة: إلى أين يتجه الحساب، والجودة، والحد، والأسباب — موسومًا في كل مكان كنموذج، لا كحكم من Meta. |
 | 🖥️ | **أربعة مخرجات** | نص للطرفية، وJSON، وMarkdown لتعليق PR، وSARIF لفحص كود GitHub، مع تقرير HTML مستقل وPDF. |
-| 🧪 | **380 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
+| 🧪 | **390 اختبارًا** | القواعد والمحرك والـPDF والحركة والترجمة وواجهة الويب، واختبار يفشل عندما يختلف الـREADME والكود في عدد القواعد. |
 
 كتالوج القواعد، مولَّد من القواعد مع اختبار يفشل عندما يفقد بندٌ قاعدته: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -82,10 +84,10 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | ما | الرقم | كيف قيس |
 | --- | --- | --- |
-| حزمة الاختبارات | **380 اختبارًا، 10.5 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
-| فحص البوت النموذجي | **78 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
-| فحص سجل webhook | **64 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| تقرير PDF | **113 مللي ثانية**، 117,089 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
+| حزمة الاختبارات | **390 اختبارًا، 10.0 ثانية** | `python3 -m unittest discover -s tests`، بتوقيت المشغّل نفسه |
+| فحص البوت النموذجي | **73 مللي ثانية** (وسيط 5) | `python3 -m wapc check samples/nile-home-bot.json`، زمن الحائط، بمفسّر بارد |
+| فحص سجل webhook | **55 مللي ثانية** (وسيط 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| تقرير PDF | **105 مللي ثانية**، 117,090 بايت | `--pdf`، زمن الحائط؛ تسع صفحات بمجموعة الخطوط المضمَّنة |
 | القواعد | **54** — 43 قاعدة نص و11 قاعدة حركة | تُعدّ من `wapc/rules.py` و`wapc/traffic_rules.py` بواسطة حزمة الاختبارات |
 | اللغات | **7** | `wapc/i18n.py`؛ وخطاب الاعتراض يتحدث السبع نفسها |
 | الكود | **12,830 سطرًا** بايثون في `wapc/`، و3,574 سطرًا من الاختبارات | `wc -l` على كل منها |
@@ -114,6 +116,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -186,6 +190,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -193,6 +199,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -240,7 +247,7 @@ flowchart TD
 
 ```
 wapc/
-├── cli.py          check وscan وfix وserve وappeal وbench وhealth وquiz وdiff وrules
+├── cli.py          check وscan وfix وserve وappeal وbench وhealth وquiz وdiff وoptouts وrules
 ├── model.py        شكل واحد لوصف بوت وقالب Meta والسجلات والنص العادي
 ├── engine.py       يشغّل القواعد ويبني النتيجة
 ├── rules.py        43 قاعدة نص ووصف، لكل منها بندها وإصلاحها
@@ -257,6 +264,7 @@ wapc/
 ├── diff.py         ما تغيّر بين تشغيلين
 ├── editor.py       محرر القوالب ومعاينة الهاتف
 ├── receiver.py     مستقبِل الـwebhooks ولوحته
+├── optouts.py      قائمة الإيقاف من ردود STOP وإعدادات واتساب وخطأ 131050
 ├── i18n.py         اللغات السبع، قاموس لكل لغة
 ├── server.py       واجهة الويب المحلية
 └── catalogue.py    كتالوج القواعد، مولَّد من القواعد
@@ -291,7 +299,7 @@ wapc/
 ## المساهمة
 
 ```bash
-python3 -m unittest discover -s tests -v   # 380 اختبارًا، نحو 11 ثانية
+python3 -m unittest discover -s tests -v   # 390 اختبارًا، نحو 11 ثانية
 python3 scripts/gen_catalogue.py           # يعيد كتابة docs/rule-catalogue.md
 ```
 

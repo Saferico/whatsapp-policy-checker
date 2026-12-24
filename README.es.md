@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-390%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
@@ -70,9 +70,11 @@ Python 3.10 o superior. No hay `pip install`, ni dependencia que descargar, ni p
 | 🇮🇳 | **Texto en hindi** | Las reglas de texto también leen hindi: ofertas, estafas, amenazas, pedidos de tarjeta o Aadhaar, líneas de baja. Los informes siguen en los siete idiomas. |
 | 🎠 | **Plantillas de carrusel y de oferta por tiempo limitado** | Se leen y revisan los carruseles de tarjetas (de 2 a 10, las mismas partes, cuerpo de 160 caracteres, botones de 25) y las ofertas limitadas (línea de 16 caracteres, cuerpo de 600, sin pie). |
 | 📡 | **Tu propio receptor de webhooks** | `wapc serve --webhook-log hooks.jsonl` responde la verificación de Meta, comprueba `X-Hub-Signature-256` con el secreto de tu app, guarda el log en tu disco y muestra la salud de la cuenta en `/dashboard`. |
+| 🔕 | **La lista de exclusión** | `wapc optouts hooks.jsonl -o suppress.csv` lista cada número que pidió parar: una respuesta STOP, el interruptor de marketing de WhatsApp (`user_preferences`) y el error 131050 de Meta. Un START o `resume` posterior lo saca. El panel ofrece el mismo CSV. |
+| 🔔 | **Alertas y métricas** | Con `WAPC_ALERT_URL`, el receptor avisa en Slack o Discord de una restricción, un bloqueo o una plantilla pausada en cuanto Meta lo envía, sin datos de clientes. `/metrics` da contadores Prometheus. |
 | 📈 | **Un modelo de calidad** | Desde un log de tráfico: hacia dónde va la cuenta, la calidad, el límite y los factores — etiquetado en todas partes como modelo, no como veredicto de Meta. |
 | 🖥️ | **Cuatro salidas** | Texto para la terminal, JSON, Markdown para un comentario de PR, SARIF para el escaneo de código de GitHub, más un informe HTML independiente y un PDF. |
-| 🧪 | **380 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
+| 🧪 | **390 pruebas** | Reglas, motor, PDF, tráfico, traducciones, la interfaz web y una prueba que falla cuando el README y el código no coinciden en el número de reglas. |
 
 El catálogo de reglas, generado desde las reglas y con una prueba que falla cuando una sección pierde la suya: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -82,10 +84,10 @@ Cada cifra de abajo se midió sobre este árbol, en la máquina indicada bajo la
 
 | Qué | Cifra | Cómo se midió |
 | --- | --- | --- |
-| Suite de pruebas | **380 pruebas, 10,5 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
-| Comprobar el bot de ejemplo | **78 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
-| Escanear un log de webhook | **64 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| Informe PDF | **113 ms**, 117.089 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
+| Suite de pruebas | **390 pruebas, 10,0 s** | el propio tiempo de `python3 -m unittest discover -s tests` |
+| Comprobar el bot de ejemplo | **73 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tiempo de reloj, intérprete en frío |
+| Escanear un log de webhook | **55 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| Informe PDF | **105 ms**, 117.090 bytes | `--pdf`, tiempo de reloj; nueve páginas con el subconjunto de fuente incrustado |
 | Reglas | **54** — 43 reglas de texto y 11 de tráfico | contadas por la suite desde `wapc/rules.py` y `wapc/traffic_rules.py` |
 | Idiomas | **7** | `wapc/i18n.py`; la carta de apelación habla los mismos siete |
 | Código | **9.625 líneas** de Python en `wapc/`, 2.432 de pruebas | `wc -l` sobre cada uno |
@@ -114,6 +116,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -186,6 +190,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -193,6 +199,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -240,7 +247,7 @@ Un paquete, solo la biblioteca estándar, ningún servicio que ejecutar.
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, optouts, rules
 ├── model.py        una forma para la descripción del bot, las plantillas de Meta, logs y texto
 ├── engine.py       ejecuta las reglas y construye el resultado
 ├── rules.py        43 reglas de texto y descripción, cada una con su artículo y su corrección
@@ -257,6 +264,7 @@ wapc/
 ├── diff.py         qué cambió entre dos ejecuciones
 ├── editor.py       el editor de plantillas y su vista de teléfono
 ├── receiver.py     tu receptor de webhooks y su panel
+├── optouts.py      la lista de exclusión
 ├── i18n.py         los siete idiomas, un diccionario cada uno
 ├── server.py       la interfaz web local
 └── catalogue.py    el catálogo de reglas, generado desde las reglas
@@ -291,7 +299,7 @@ Una guía más larga — inicio rápido, un ejemplo trabajado, las preguntas fre
 ## Contribuir
 
 ```bash
-python3 -m unittest discover -s tests -v   # 380 pruebas, unos 11 segundos
+python3 -m unittest discover -s tests -v   # 390 pruebas, unos 11 segundos
 python3 scripts/gen_catalogue.py           # reescribe docs/rule-catalogue.md
 ```
 

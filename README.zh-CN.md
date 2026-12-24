@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-390%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
@@ -70,9 +70,11 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 | 🇮🇳 | **印地语文案** | 文案规则也能读印地语：优惠、诈骗、威胁、索要银行卡或 Aadhaar、退订说明。报告仍使用七种语言。 |
 | 🎠 | **轮播和限时优惠模板** | 读取并检查卡片轮播（2 到 10 张、每张结构相同、正文 160 字符、按钮 25 字符）和限时优惠（优惠行 16 字符、正文 600 字符、无页脚）。 |
 | 📡 | **自己的 webhook 接收器** | `wapc serve --webhook-log hooks.jsonl` 响应 Meta 的订阅验证，用应用密钥校验每个请求的 `X-Hub-Signature-256`，把日志保存在你的磁盘上，并在 `/dashboard` 显示账户状态。 |
+| 🔕 | **退订名单** | `wapc optouts hooks.jsonl -o suppress.csv` 列出所有要求停止的号码：STOP 回复、WhatsApp 自身的营销开关（`user_preferences`）和 Meta 错误 131050。之后的 START 或 `resume` 会把号码移出。仪表板可下载同一份 CSV。 |
+| 🔔 | **告警与指标** | 设置 `WAPC_ALERT_URL` 后，Meta 一发来限制、封禁或暂停模板，接收器就推送到 Slack 或 Discord，不含客户信息。`/metrics` 提供 Prometheus 计数。 |
 | 📈 | **质量模型** | 从流量日志看账号在往哪个方向走：质量、限额和驱动因素 —— 处处标明是模型，不是 Meta 的裁决。 |
 | 🖥️ | **四种输出** | 终端文本、JSON、用于 PR 评论的 Markdown、用于 GitHub 代码扫描的 SARIF，外加独立的 HTML 报告和 PDF。 |
-| 🧪 | **380 个测试** | 规则、引擎、PDF、流量、翻译、Web 界面，以及一个在 README 与代码的规则数不一致时失败的测试。 |
+| 🧪 | **390 个测试** | 规则、引擎、PDF、流量、翻译、Web 界面，以及一个在 README 与代码的规则数不一致时失败的测试。 |
 
 规则目录由规则生成，并有一个在该章节失去规则时失败的测试：[docs/rule-catalogue.md](docs/rule-catalogue.md)。
 
@@ -82,10 +84,10 @@ git clone https://github.com/Saferico/whatsapp-policy-checker.git && cd whatsapp
 
 | 项目 | 数字 | 测量方法 |
 | --- | --- | --- |
-| 测试套件 | **380 个测试，10.5 秒** | `python3 -m unittest discover -s tests` 自己的计时 |
-| 检查示例机器人 | **78 毫秒**（5 次中位数） | `python3 -m wapc check samples/nile-home-bot.json`，墙钟时间，冷解释器 |
-| 扫描 webhook 日志 | **64 毫秒**（5 次中位数） | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF 报告 | **113 毫秒**，117,089 字节 | `--pdf`，墙钟时间；九页，含内嵌字体子集 |
+| 测试套件 | **390 个测试，10.0 秒** | `python3 -m unittest discover -s tests` 自己的计时 |
+| 检查示例机器人 | **73 毫秒**（5 次中位数） | `python3 -m wapc check samples/nile-home-bot.json`，墙钟时间，冷解释器 |
+| 扫描 webhook 日志 | **55 毫秒**（5 次中位数） | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF 报告 | **105 毫秒**，117,090 字节 | `--pdf`，墙钟时间；九页，含内嵌字体子集 |
 | 规则 | **54** —— 43 条文案规则和 11 条流量规则 | 由测试套件从 `wapc/rules.py` 与 `wapc/traffic_rules.py` 数出 |
 | 语言 | **7** | `wapc/i18n.py`；申诉信也说这七种 |
 | 代码量 | `wapc/` 中 **12,830 行** Python，3,574 行测试 | 分别 `wc -l` |
@@ -114,6 +116,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -186,6 +190,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -193,6 +199,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -240,7 +247,7 @@ flowchart TD
 
 ```
 wapc/
-├── cli.py          check、scan、fix、serve、appeal、bench、health、quiz、diff、rules
+├── cli.py          check、scan、fix、serve、appeal、bench、health、quiz、diff、optouts、rules
 ├── model.py        机器人描述、Meta 模板 JSON、日志和纯文本的统一形状
 ├── engine.py       运行规则并构建结果
 ├── rules.py        43 条文案与描述规则，各带条款和修复
@@ -257,6 +264,7 @@ wapc/
 ├── diff.py         两次运行之间的变化
 ├── editor.py       模板编辑器与手机预览
 ├── receiver.py     自己的 webhook 接收器与面板
+├── optouts.py      退订名单
 ├── i18n.py         七种语言，各一个字典
 ├── server.py       本地 Web 界面
 └── catalogue.py    规则目录，由规则生成
@@ -291,7 +299,7 @@ wapc/
 ## 贡献
 
 ```bash
-python3 -m unittest discover -s tests -v   # 380 个测试，约 11 秒
+python3 -m unittest discover -s tests -v   # 390 个测试，约 11 秒
 python3 scripts/gen_catalogue.py           # 重写 docs/rule-catalogue.md
 ```
 

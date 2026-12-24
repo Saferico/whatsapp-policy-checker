@@ -44,6 +44,7 @@ accuracy are the vendors' own and were not verified.
 | Indian languages | Hindi copy rules | Language-agnostic rules | 15 language codes to pick; the page does not say what they change | No | No |
 | Carousel and limited-time offer templates | Card and offer limits checked | Not on its page | Not on its page | Not on its page | No |
 | Live webhook receiver and dashboard | Self-hosted, signature-checked, log on your disk | No | No | Not on its page | No |
+| Alerts and suppression list | Slack or Discord alerts, `/metrics`, a STOP and 131050 suppression CSV | No | No | Not on its page | No |
 | For owners with no spec | `wapc quiz` and `/quiz`: 15 questions, then the full report with clauses | No | Paste one template | No | Yes, 7 questions, a risk level |
 | Runs offline, nothing uploaded | Yes | No | No | No | No |
 

@@ -20,6 +20,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -58,6 +59,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -92,6 +94,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -99,6 +103,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -149,7 +154,7 @@ flowchart TD
 | `wapc/appeal.py` | 544 | `wapc/__init__.py`<br>`wapc/engine.py`<br>`wapc/i18n.py`<br>`wapc/pdf.py`<br>`wapc/policy.py`<br>`wapc/report.py` |
 | `wapc/bench.py` | 502 | `wapc/__init__.py`<br>`wapc/engine.py`<br>`wapc/model.py`<br>`wapc/templates.py` |
 | `wapc/catalogue.py` | 213 | `wapc/__init__.py`<br>`wapc/policy.py`<br>`wapc/report.py`<br>`wapc/rules.py`<br>`wapc/traffic_rules.py` |
-| `wapc/cli.py` | 478 | `wapc/__init__.py`<br>`wapc/appeal.py`<br>`wapc/bench.py`<br>`wapc/diff.py`<br>`wapc/engine.py`<br>`wapc/fixer.py`<br>`wapc/health.py`<br>`wapc/model.py`<br>`wapc/pdf.py`<br>`wapc/policy.py`<br>`wapc/quiz.py`<br>`wapc/receiver.py`<br>`wapc/report.py`<br>`wapc/rules.py`<br>`wapc/server.py`<br>`wapc/traffic.py`<br>`wapc/traffic_rules.py` |
+| `wapc/cli.py` | 511 | `wapc/__init__.py`<br>`wapc/appeal.py`<br>`wapc/bench.py`<br>`wapc/diff.py`<br>`wapc/engine.py`<br>`wapc/fixer.py`<br>`wapc/health.py`<br>`wapc/model.py`<br>`wapc/optouts.py`<br>`wapc/pdf.py`<br>`wapc/policy.py`<br>`wapc/quiz.py`<br>`wapc/receiver.py`<br>`wapc/report.py`<br>`wapc/rules.py`<br>`wapc/server.py`<br>`wapc/traffic.py`<br>`wapc/traffic_rules.py` |
 | `wapc/diff.py` | 133 | `wapc/__init__.py`<br>`wapc/cli.py`<br>`wapc/engine.py`<br>`wapc/model.py`<br>`wapc/traffic.py` |
 | `wapc/editor.py` | 386 | `wapc/__init__.py`<br>`wapc/engine.py`<br>`wapc/fixer.py`<br>`wapc/i18n.py`<br>`wapc/model.py`<br>`wapc/report.py` |
 | `wapc/engine.py` | 227 | `wapc/__init__.py`<br>`wapc/model.py`<br>`wapc/policy.py`<br>`wapc/risk.py`<br>`wapc/rules.py`<br>`wapc/templates.py`<br>`wapc/traffic.py`<br>`wapc/traffic_rules.py` |
@@ -158,20 +163,21 @@ flowchart TD
 | `wapc/i18n.py` | 948 | — |
 | `wapc/lexicons.py` | 254 | `wapc/rules.py` |
 | `wapc/model.py` | 691 | — |
+| `wapc/optouts.py` | 140 | `wapc/__init__.py`<br>`wapc/traffic.py` |
 | `wapc/pdf.py` | 721 | `wapc/__init__.py`<br>`wapc/i18n.py`<br>`wapc/policy.py`<br>`wapc/report.py` |
 | `wapc/policy.py` | 592 | — |
 | `wapc/quiz.py` | 437 | — |
-| `wapc/receiver.py` | 153 | `wapc/__init__.py`<br>`wapc/engine.py`<br>`wapc/health.py`<br>`wapc/report.py`<br>`wapc/traffic.py` |
+| `wapc/receiver.py` | 252 | `wapc/__init__.py`<br>`wapc/engine.py`<br>`wapc/health.py`<br>`wapc/optouts.py`<br>`wapc/report.py`<br>`wapc/traffic.py` |
 | `wapc/report.py` | 497 | `wapc/__init__.py`<br>`wapc/engine.py`<br>`wapc/i18n.py`<br>`wapc/policy.py`<br>`wapc/rules.py` |
 | `wapc/risk.py` | 150 | — |
 | `wapc/rules.py` | 2178 | `wapc/__init__.py`<br>`wapc/lexicons.py`<br>`wapc/model.py`<br>`wapc/policy.py`<br>`wapc/templates.py`<br>`wapc/verticals.py` |
-| `wapc/server.py` | 769 | `wapc/__init__.py`<br>`wapc/appeal.py`<br>`wapc/bench.py`<br>`wapc/editor.py`<br>`wapc/engine.py`<br>`wapc/fixer.py`<br>`wapc/health.py`<br>`wapc/i18n.py`<br>`wapc/model.py`<br>`wapc/pdf.py`<br>`wapc/policy.py`<br>`wapc/quiz.py`<br>`wapc/receiver.py`<br>`wapc/report.py`<br>`wapc/rules.py`<br>`wapc/traffic.py`<br>`wapc/webui.py` |
+| `wapc/server.py` | 776 | `wapc/__init__.py`<br>`wapc/appeal.py`<br>`wapc/bench.py`<br>`wapc/editor.py`<br>`wapc/engine.py`<br>`wapc/fixer.py`<br>`wapc/health.py`<br>`wapc/i18n.py`<br>`wapc/model.py`<br>`wapc/pdf.py`<br>`wapc/policy.py`<br>`wapc/quiz.py`<br>`wapc/receiver.py`<br>`wapc/report.py`<br>`wapc/rules.py`<br>`wapc/traffic.py`<br>`wapc/webui.py` |
 | `wapc/templates.py` | 234 | `wapc/model.py`<br>`wapc/rules.py` |
 | `wapc/traffic.py` | 745 | — |
 | `wapc/traffic_rules.py` | 401 | `wapc/model.py`<br>`wapc/rules.py`<br>`wapc/traffic.py` |
 | `wapc/verticals.py` | 416 | — |
 | `wapc/webui.py` | 378 | `wapc/__init__.py`<br>`wapc/i18n.py`<br>`wapc/policy.py`<br>`wapc/report.py` |
 
-27 modules, 12,830 lines of Python outside `tests/`, `docs/`, `samples/` and `scripts/`.
+28 modules, 13,109 lines of Python outside `tests/`, `docs/`, `samples/` and `scripts/`.
 
 Generated 2026-12-24.

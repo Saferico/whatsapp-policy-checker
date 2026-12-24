@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-390%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
@@ -70,9 +70,11 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 | 🇮🇳 | **힌디어 문구** | 문구 규칙이 힌디어도 읽습니다: 혜택, 사기, 협박, 카드 번호나 Aadhaar 요구, 수신 거부 안내. 보고서는 일곱 언어 그대로입니다. |
 | 🎠 | **캐러셀과 기간 한정 오퍼 템플릿** | 카드 캐러셀(2~10장, 모든 카드 같은 구성, 본문 160자, 버튼 25자)과 기간 한정 오퍼(오퍼 문구 16자, 본문 600자, 푸터 없음)를 읽고 검사합니다. |
 | 📡 | **자체 웹훅 수신기** | `wapc serve --webhook-log hooks.jsonl`이 Meta의 구독 확인에 응답하고, 각 페이로드의 `X-Hub-Signature-256`을 앱 시크릿으로 검증하며, 로그를 내 디스크에 두고 `/dashboard`에서 계정 상태를 보여 줍니다. |
+| 🔕 | **수신 거부 목록** | `wapc optouts hooks.jsonl -o suppress.csv`가 중단을 요청한 번호를 모두 뽑습니다. STOP 답장, WhatsApp 자체 마케팅 설정(`user_preferences`), Meta 오류 131050. 이후 START나 `resume`이 오면 빠집니다. 대시보드에서 같은 CSV를 받을 수 있습니다. |
+| 🔔 | **알림과 지표** | `WAPC_ALERT_URL`을 설정하면 제한, 차단, 일시 중지된 템플릿을 Meta가 보내는 즉시 Slack이나 Discord로 알립니다. 고객 정보는 넣지 않습니다. `/metrics`는 Prometheus 형식입니다. |
 | 📈 | **품질 모델** | 트래픽 로그에서: 계정이 어느 쪽으로 움직이는지, 품질, 한도, 요인. 어디서나 모델이라고 표시하고 Meta의 판정이라고 쓰지 않습니다. |
 | 🖥️ | **네 가지 출력** | 터미널 텍스트, JSON, PR 코멘트용 Markdown, GitHub 코드 스캔용 SARIF, 그리고 독립 HTML 보고서와 PDF. |
-| 🧪 | **380개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
+| 🧪 | **390개 테스트** | 규칙, 엔진, PDF, 트래픽, 번역, 웹 UI, 그리고 README와 코드의 규칙 수가 어긋나면 실패하는 테스트. |
 
 규칙 카탈로그는 규칙에서 생성되며, 어떤 절이 규칙을 잃으면 실패하는 테스트가 있습니다: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -82,10 +84,10 @@ Python 3.10 이상. `pip install`도, 내려받을 의존성도, 빌드 단계�
 
 | 항목 | 수치 | 측정 방법 |
 | --- | --- | --- |
-| 테스트 묶음 | **380개 테스트, 10.5초** | `python3 -m unittest discover -s tests` 자체 측정 |
-| 예제 봇 검사 | **78 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
-| webhook 로그 스캔 | **64 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| PDF 보고서 | **113 ms**, 117,089바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
+| 테스트 묶음 | **390개 테스트, 10.0초** | `python3 -m unittest discover -s tests` 자체 측정 |
+| 예제 봇 검사 | **73 ms** (5회 중앙값) | `python3 -m wapc check samples/nile-home-bot.json`, 실제 시간, 차가운 인터프리터 |
+| webhook 로그 스캔 | **55 ms** (5회 중앙값) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| PDF 보고서 | **105 ms**, 117,090바이트 | `--pdf`, 실제 시간. 내장 폰트 서브셋을 포함한 아홉 쪽 |
 | 규칙 | **54** — 문구 규칙 43, 트래픽 규칙 11 | 테스트 묶음이 `wapc/rules.py`와 `wapc/traffic_rules.py`에서 셈 |
 | 언어 | **7** | `wapc/i18n.py`. 이의 제기 편지도 같은 일곱 언어 |
 | 코드 | `wapc/`에 **12,830줄** 파이썬, 테스트 3,574줄 | 각각 `wc -l` |
@@ -114,6 +116,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -186,6 +190,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -193,6 +199,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -240,7 +247,7 @@ flowchart TD
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, optouts, rules
 ├── model.py        봇 설명, Meta 템플릿 JSON, 로그, 일반 텍스트를 하나의 형태로
 ├── engine.py       규칙을 돌려 결과를 만듦
 ├── rules.py        문구와 설명에 대한 43개 규칙, 각각 조항과 수정 포함
@@ -257,6 +264,7 @@ wapc/
 ├── diff.py         두 실행 사이의 변화
 ├── editor.py       템플릿 편집기와 휴대폰 미리보기
 ├── receiver.py     자체 웹훅 수신기와 대시보드
+├── optouts.py      수신 거부 목록
 ├── i18n.py         일곱 언어, 언어마다 사전 하나
 ├── server.py       로컬 웹 UI
 └── catalogue.py    규칙 카탈로그, 규칙에서 생성
@@ -291,7 +299,7 @@ wapc/
 ## 기여
 
 ```bash
-python3 -m unittest discover -s tests -v   # 380개 테스트, 약 11초
+python3 -m unittest discover -s tests -v   # 390개 테스트, 약 11초
 python3 scripts/gen_catalogue.py           # docs/rule-catalogue.md를 다시 씀
 ```
 

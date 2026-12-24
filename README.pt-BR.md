@@ -7,7 +7,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0-2ea44f)](https://github.com/Saferico/whatsapp-policy-checker/releases/tag/v1.0.0)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776ab)
-![tests](https://img.shields.io/badge/tests-380%20passing-2ea44f)
+![tests](https://img.shields.io/badge/tests-390%20passing-2ea44f)
 ![dependencies](https://img.shields.io/badge/runtime%20dependencies-0-2ea44f)
 ![rules](https://img.shields.io/badge/rules-54-2ea44f)
 
@@ -70,9 +70,11 @@ Python 3.10 ou superior. Sem `pip install`, sem dependência para baixar, sem et
 | 🇮🇳 | **Texto em hindi** | As regras de texto também leem hindi: ofertas, golpes, ameaças, pedidos de cartão ou Aadhaar, linhas de saída. Os relatórios continuam nos sete idiomas. |
 | 🎠 | **Modelos de carrossel e de oferta por tempo limitado** | Carrosséis de cartões (2 a 10, as mesmas partes, corpo de 160 caracteres, botões de 25) e ofertas limitadas (linha de 16 caracteres, corpo de 600, sem rodapé) são lidos e verificados. |
 | 📡 | **Seu próprio receptor de webhooks** | `wapc serve --webhook-log hooks.jsonl` responde à verificação da Meta, confere `X-Hub-Signature-256` com o segredo do seu app, guarda o log no seu disco e mostra a saúde da conta em `/dashboard`. |
+| 🔕 | **A lista de supressão** | `wapc optouts hooks.jsonl -o suppress.csv` lista cada número que pediu para parar: uma resposta STOP, a chave de marketing do WhatsApp (`user_preferences`) e o erro 131050 da Meta. Um START ou `resume` depois o retira. O painel oferece o mesmo CSV. |
+| 🔔 | **Alertas e métricas** | Com `WAPC_ALERT_URL`, o receptor avisa no Slack ou Discord sobre restrição, banimento ou modelo pausado assim que a Meta envia, sem dados de clientes. `/metrics` dá contadores Prometheus. |
 | 📈 | **Um modelo de qualidade** | A partir de um log de tráfego: para onde a conta está indo, a qualidade, o limite e os fatores — rotulado em toda parte como modelo, não como veredito da Meta. |
 | 🖥️ | **Quatro saídas** | Texto para o terminal, JSON, Markdown para comentário de PR, SARIF para o code scanning do GitHub, mais um relatório HTML independente e um PDF. |
-| 🧪 | **380 testes** | Regras, motor, PDF, tráfego, traduções, a interface web e um teste que falha quando o README e o código discordam do número de regras. |
+| 🧪 | **390 testes** | Regras, motor, PDF, tráfego, traduções, a interface web e um teste que falha quando o README e o código discordam do número de regras. |
 
 O catálogo de regras, gerado a partir das regras e com um teste que falha quando uma seção perde a sua: [docs/rule-catalogue.md](docs/rule-catalogue.md).
 
@@ -82,10 +84,10 @@ Cada número abaixo foi medido nesta árvore, na máquina indicada sob a tabela.
 
 | O quê | Número | Como foi medido |
 | --- | --- | --- |
-| Suíte de testes | **380 testes, 10,5 s** | a própria medição do `python3 -m unittest discover -s tests` |
-| Verificar o bot de exemplo | **78 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tempo de relógio, interpretador frio |
-| Escanear um log de webhook | **64 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
-| Relatório PDF | **113 ms**, 117.089 bytes | `--pdf`, tempo de relógio; nove páginas com o subconjunto de fonte embutido |
+| Suíte de testes | **390 testes, 10,0 s** | a própria medição do `python3 -m unittest discover -s tests` |
+| Verificar o bot de exemplo | **73 ms** (mediana de 5) | `python3 -m wapc check samples/nile-home-bot.json`, tempo de relógio, interpretador frio |
+| Escanear um log de webhook | **55 ms** (mediana de 5) | `python3 -m wapc scan samples/webhook-log.jsonl` |
+| Relatório PDF | **105 ms**, 117.090 bytes | `--pdf`, tempo de relógio; nove páginas com o subconjunto de fonte embutido |
 | Regras | **54** — 43 regras de texto e 11 de tráfego | contadas pela suíte a partir de `wapc/rules.py` e `wapc/traffic_rules.py` |
 | Idiomas | **7** | `wapc/i18n.py`; a carta de recurso fala os mesmos sete |
 | Código | **9.625 linhas** de Python em `wapc/`, 2.432 de testes | `wc -l` sobre cada um |
@@ -114,6 +116,7 @@ flowchart TD
     wapc_i18n_py["i18n.py"]
     wapc_lexicons_py["lexicons.py"]
     wapc_model_py["model.py"]
+    wapc_optouts_py["optouts.py"]
     wapc_pdf_py["pdf.py"]
     wapc_policy_py["policy.py"]
     wapc_quiz_py["quiz.py"]
@@ -152,6 +155,7 @@ flowchart TD
   wapc_cli_py --> wapc_fixer_py
   wapc_cli_py --> wapc_health_py
   wapc_cli_py --> wapc_model_py
+  wapc_cli_py --> wapc_optouts_py
   wapc_cli_py --> wapc_pdf_py
   wapc_cli_py --> wapc_policy_py
   wapc_cli_py --> wapc_quiz_py
@@ -186,6 +190,8 @@ flowchart TD
   wapc_fixer_py --> wapc_rules_py
   wapc_fixer_py --> wapc_templates_py
   wapc_lexicons_py --> wapc_rules_py
+  wapc_optouts_py --> wapc___init___py
+  wapc_optouts_py --> wapc_traffic_py
   wapc_pdf_py --> wapc___init___py
   wapc_pdf_py --> wapc_i18n_py
   wapc_pdf_py --> wapc_policy_py
@@ -193,6 +199,7 @@ flowchart TD
   wapc_receiver_py --> wapc___init___py
   wapc_receiver_py --> wapc_engine_py
   wapc_receiver_py --> wapc_health_py
+  wapc_receiver_py --> wapc_optouts_py
   wapc_receiver_py --> wapc_report_py
   wapc_receiver_py --> wapc_traffic_py
   wapc_report_py --> wapc___init___py
@@ -240,7 +247,7 @@ Um pacote, só a biblioteca padrão, nenhum serviço para rodar.
 
 ```
 wapc/
-├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, rules
+├── cli.py          check, scan, fix, serve, appeal, bench, health, quiz, diff, optouts, rules
 ├── model.py        uma forma para a descrição do bot, os templates da Meta, logs e texto
 ├── engine.py       executa as regras e monta o resultado
 ├── rules.py        43 regras de texto e descrição, cada uma com seu artigo e sua correção
@@ -257,6 +264,7 @@ wapc/
 ├── diff.py         o que mudou entre duas execuções
 ├── editor.py       o editor de modelos e a prévia no celular
 ├── receiver.py     seu receptor de webhooks e o painel
+├── optouts.py      a lista de supressão
 ├── i18n.py         os sete idiomas, um dicionário cada
 ├── server.py       a interface web local
 └── catalogue.py    o catálogo de regras, gerado a partir das regras
@@ -291,7 +299,7 @@ Um guia mais longo — início rápido, um exemplo trabalhado, as perguntas freq
 ## Contribuindo
 
 ```bash
-python3 -m unittest discover -s tests -v   # 380 testes, cerca de 11 segundos
+python3 -m unittest discover -s tests -v   # 390 testes, cerca de 11 segundos
 python3 scripts/gen_catalogue.py           # reescreve docs/rule-catalogue.md
 ```
 
