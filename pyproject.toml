@@ -9,7 +9,7 @@ description = "Check a WhatsApp bot's flows, templates and copy against Meta's W
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Haithem Ragab" }]
+authors = [{ name = "Talkixa" }]
 keywords = ["whatsapp", "policy", "compliance", "chatbot", "meta", "linter"]
 classifiers = [
   "Programming Language :: Python :: 3",
